@@ -40,6 +40,8 @@
   "devDependencies": {
     "@types/pg": "^8.23.1",
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "pg": "^8.23.1",
     "puppeteer-core": "^26.1.0",
     "supabase": "^3.6.0",
@@ -48,11 +50,18 @@
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "demo": "EXPO_PUBLIC_DEMO=1 expo start --web",
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/unit/*.test.ts",
+    "test:db": "tsx --test tests/db/*.test.ts",
+    "smoke": "tsx scripts/smoke-realtime.ts",
+    "db:start": "supabase start --runtime native --eager --exclude studio,analytics,storage,pooler,mail",
+    "db:stop": "supabase stop",
+    "export:web": "expo export --platform web"
   },
   "private": true
 }

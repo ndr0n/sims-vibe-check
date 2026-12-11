@@ -17,7 +17,6 @@ import type {
   Friend,
   FriendRequest,
   FriendRequestResult,
-  InboxEvent,
   InboxStatus,
   NeedsSnapshot,
   NewProfileInput,
