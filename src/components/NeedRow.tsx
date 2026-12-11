@@ -1,12 +1,13 @@
 import { StyleSheet, View } from 'react-native';
 
-import { levelColor } from '../features/needs/levelColor';
+import { levelShades } from '../features/needs/levelColor';
 import type { NeedDefinition } from '../features/needs/needs';
-import { spacing } from '../theme/theme';
-import { Icon } from './Icon';
+import { alpha } from '../theme/color';
+import { fonts, radius, spacing } from '../theme/theme';
+import { useIsDark } from '../theme/useTheme';
 import { NeedBar } from './NeedBar';
-import { NEED_ICONS } from './needIcons';
-import { AppText } from './ui';
+import { NEED_COLORS, NEED_ICONS } from './needIcons';
+import { AppText, IconBadge } from './ui';
 
 interface NeedRowProps {
   need: NeedDefinition;
@@ -21,43 +22,54 @@ function hintFor(need: NeedDefinition, level: number): string | null {
   return null;
 }
 
-/** One need: icon, name, a short mood hint, the number, and the bar. */
+/** One need: its round badge, then its name, a short mood hint and the number above the meter. */
 export function NeedRow({ need, level, onPreview, onCommit }: NeedRowProps) {
-  const color = levelColor(level);
+  const dark = useIsDark();
+  const shades = levelShades(level);
   const hint = hintFor(need, level);
   return (
     <View style={styles.row}>
-      <View style={styles.header}>
-        <View style={[styles.iconBadge, { backgroundColor: `${color}26` }]}>
-          <Icon name={NEED_ICONS[need.key]} size={18} color={color} />
-        </View>
-        <AppText variant="label">{need.label}</AppText>
-        {hint ? (
-          <AppText variant="caption" numberOfLines={1} style={styles.hint}>
-            {hint}
+      <IconBadge icon={NEED_ICONS[need.key]} color={NEED_COLORS[need.key]} size={46} />
+      <View style={styles.main}>
+        <View style={styles.header}>
+          <AppText variant="label" style={styles.name}>
+            {need.label}
           </AppText>
-        ) : (
-          <View style={styles.hint} />
-        )}
-        <AppText variant="label" style={styles.value} testID={`need-value-${need.key}`}>
-          {level}
-        </AppText>
+          {hint ? (
+            <AppText variant="caption" numberOfLines={1} style={styles.hint}>
+              {hint}
+            </AppText>
+          ) : (
+            <View style={styles.hint} />
+          )}
+          <View style={[styles.valuePill, { backgroundColor: alpha(shades.base, dark ? 0.24 : 0.2) }]}>
+            <AppText
+              variant="label"
+              color={dark ? shades.light : shades.ink}
+              style={styles.value}
+              testID={`need-value-${need.key}`}>
+              {level}
+            </AppText>
+          </View>
+        </View>
+        <NeedBar
+          level={level}
+          label={`${need.label}, ${level} out of 100`}
+          onPreview={onPreview}
+          onCommit={onCommit}
+          testID={`need-bar-${need.key}`}
+        />
       </View>
-      <NeedBar
-        level={level}
-        label={`${need.label}, ${level} out of 100`}
-        onPreview={onPreview}
-        onCommit={onCommit}
-        testID={`need-bar-${need.key}`}
-      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  main: { flex: 1, minWidth: 0, gap: 6 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  iconBadge: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  name: { fontSize: 16, lineHeight: 22 },
   hint: { flex: 1 },
-  value: { minWidth: 30, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  valuePill: { minWidth: 40, paddingHorizontal: spacing.sm, paddingVertical: 1, borderRadius: radius.pill },
+  value: { textAlign: 'center', fontFamily: fonts.black, fontVariant: ['tabular-nums'] },
 });

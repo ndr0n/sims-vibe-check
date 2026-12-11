@@ -12,7 +12,8 @@ import { vibeOf } from '@/features/needs/vibe';
 import { IS_DEMO } from '@/lib/config';
 import { useMyProfile } from '@/state/AuthProvider';
 import { useInboxStatus, useMyNeeds } from '@/state/LiveProvider';
-import { spacing } from '@/theme/theme';
+import { alpha } from '@/theme/color';
+import { panelShadow, radius, raisedShadow, spacing, verticalGradient } from '@/theme/theme';
 import { useTheme } from '@/theme/useTheme';
 
 function SyncStatus({ saveStatus, inboxStatus }: { saveStatus: SaveStatus; inboxStatus: InboxStatus }) {
@@ -34,7 +35,10 @@ function SyncStatus({ saveStatus, inboxStatus }: { saveStatus: SaveStatus; inbox
     color = theme.warning;
   }
   return (
-    <View style={styles.status} testID="sync-status" accessibilityLiveRegion="polite">
+    <View
+      style={[styles.status, { backgroundColor: theme.surface, boxShadow: raisedShadow(theme) }]}
+      testID="sync-status"
+      accessibilityLiveRegion="polite">
       <Icon name={icon} size={16} color={color} />
       <AppText variant="caption" color={color}>
         {text}
@@ -44,6 +48,7 @@ function SyncStatus({ saveStatus, inboxStatus }: { saveStatus: SaveStatus; inbox
 }
 
 export default function MyNeedsScreen() {
+  const theme = useTheme();
   const profile = useMyProfile();
   const { loaded, levels, saveStatus, store } = useMyNeeds();
   const inboxStatus = useInboxStatus();
@@ -57,27 +62,35 @@ export default function MyNeedsScreen() {
     <Screen testID="screen-my-needs">
       {IS_DEMO ? <Banner text="Demo mode: sample friends, nothing is saved or shared." /> : null}
 
-      <View style={styles.header}>
-        <Avatar emoji={profile.avatarEmoji} color={profile.avatarColor} size={56} />
-        <View style={styles.headerText}>
-          <AppText variant="title" numberOfLines={1}>
-            My needs
-          </AppText>
-          <AppText muted numberOfLines={1}>
-            {profile.displayName} · @{profile.username}
+      <View
+        style={[
+          styles.hero,
+          {
+            backgroundColor: theme.heroBottom,
+            backgroundImage: verticalGradient(theme.heroTop, theme.heroBottom),
+            boxShadow: `${panelShadow(theme)}, inset 0px 2px 0px rgba(255, 255, 255, 0.35)`,
+          },
+        ]}>
+        <View style={styles.header}>
+          <Avatar emoji={profile.avatarEmoji} color={profile.avatarColor} size={64} />
+          <View style={styles.headerText}>
+            <AppText variant="title" color={theme.onHero} numberOfLines={1}>
+              My needs
+            </AppText>
+            <AppText color={alpha(theme.onHero, 0.88)} numberOfLines={1}>
+              {profile.displayName} · @{profile.username}
+            </AppText>
+          </View>
+        </View>
+        <View style={styles.vibeRow}>
+          <VibeBadge vibe={vibe} large />
+          <AppText variant="caption" color={alpha(theme.onHero, 0.92)} style={styles.lowest} numberOfLines={1}>
+            Lowest: {lowest.label} ({levels[vibe.lowest]})
           </AppText>
         </View>
       </View>
 
-      <Card>
-        <View style={styles.vibeRow}>
-          <VibeBadge vibe={vibe} large />
-          <AppText variant="caption" style={styles.lowest} numberOfLines={1}>
-            Lowest: {lowest.label} ({levels[vibe.lowest]})
-          </AppText>
-        </View>
-        <SyncStatus saveStatus={saveStatus} inboxStatus={inboxStatus} />
-      </Card>
+      <SyncStatus saveStatus={saveStatus} inboxStatus={inboxStatus} />
 
       <Card style={styles.needs}>
         {NEEDS.map((need) => (
@@ -99,10 +112,19 @@ export default function MyNeedsScreen() {
 }
 
 const styles = StyleSheet.create({
+  hero: { borderRadius: radius.lg, padding: spacing.lg, gap: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   headerText: { flex: 1, minWidth: 0 },
   vibeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   lowest: { flex: 1, textAlign: 'right' },
-  status: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  needs: { gap: spacing.lg },
+  status: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+  },
+  needs: { gap: spacing.lg + 2 },
 });

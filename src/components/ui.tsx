@@ -1,10 +1,13 @@
 /**
- * Small shared building blocks: text, buttons, cards, fields, page layout.
+ * Small shared building blocks: text, buttons, panels, fields, page layout.
+ *
+ * The look (colours, lettering, shadows) comes from src/theme/theme.ts.
  */
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,7 +22,8 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { MAX_CONTENT_WIDTH, headingFont, radius, spacing } from '../theme/theme';
+import { alpha, tint } from '../theme/color';
+import { MAX_CONTENT_WIDTH, fonts, panelShadow, radius, raisedShadow, spacing, verticalGradient } from '../theme/theme';
 import { useTheme } from '../theme/useTheme';
 import { Icon, type IconName } from './Icon';
 
@@ -28,11 +32,11 @@ import { Icon, type IconName } from './Icon';
 type TextVariant = 'title' | 'heading' | 'body' | 'label' | 'caption';
 
 const textStyles: Record<TextVariant, TextStyle> = {
-  title: { fontSize: 30, lineHeight: 36, fontWeight: '800', fontFamily: headingFont },
-  heading: { fontSize: 20, lineHeight: 26, fontWeight: '700', fontFamily: headingFont },
-  body: { fontSize: 16, lineHeight: 23 },
-  label: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
-  caption: { fontSize: 13, lineHeight: 18 },
+  title: { fontSize: 30, lineHeight: 36, fontFamily: fonts.black },
+  heading: { fontSize: 20, lineHeight: 26, fontFamily: fonts.heavy },
+  body: { fontSize: 16, lineHeight: 23, fontFamily: fonts.body },
+  label: { fontSize: 15, lineHeight: 20, fontFamily: fonts.heavy },
+  caption: { fontSize: 13, lineHeight: 18, fontFamily: fonts.body },
 };
 
 interface AppTextProps extends TextProps {
@@ -86,13 +90,28 @@ export function Button({
 }: ButtonProps) {
   const theme = useTheme();
   const inactive = disabled || loading;
-  const colors: Record<ButtonVariant, { background: string; text: string; border: string }> = {
-    primary: { background: theme.primary, text: theme.onPrimary, border: theme.primary },
-    secondary: { background: theme.surface, text: theme.text, border: theme.border },
-    danger: { background: theme.dangerSoft, text: theme.danger, border: theme.dangerSoft },
-    ghost: { background: 'transparent', text: theme.primary, border: 'transparent' },
+  // Buttons are pills that sit on a darker lower edge and sink onto it when pressed.
+  const colors: Record<ButtonVariant, { top: string; bottom: string; text: string; border: string; edge: string | null }> = {
+    primary: {
+      top: theme.primaryLight,
+      bottom: theme.primary,
+      text: theme.onPrimary,
+      border: 'transparent',
+      edge: theme.primaryDark,
+    },
+    secondary: { top: theme.surface, bottom: theme.surface, text: theme.text, border: theme.border, edge: theme.border },
+    danger: {
+      top: theme.dangerSoft,
+      bottom: theme.dangerSoft,
+      text: theme.danger,
+      border: 'transparent',
+      edge: alpha(theme.danger, 0.28),
+    },
+    ghost: { top: 'transparent', bottom: 'transparent', text: theme.primary, border: 'transparent', edge: null },
   };
   const tone = colors[variant];
+  const depth = small ? 3 : 4;
+  const shine = variant === 'primary' ? ', inset 0px 1px 0px rgba(255, 255, 255, 0.45)' : '';
 
   return (
     <Pressable
@@ -105,8 +124,14 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         small && styles.buttonSmall,
-        { backgroundColor: tone.background, borderColor: tone.border },
-        pressed && styles.pressed,
+        { backgroundColor: tone.bottom, borderColor: tone.border, borderWidth: variant === 'secondary' ? 2 : 0 },
+        tone.top !== tone.bottom && { backgroundImage: verticalGradient(tone.top, tone.bottom) },
+        tone.edge !== null && {
+          marginBottom: depth,
+          boxShadow: `0px ${pressed ? 1 : depth}px 0px ${tone.edge}${shine}`,
+          transform: [{ translateY: pressed ? depth - 1 : 0 }],
+        },
+        tone.edge === null && pressed && styles.pressed,
         inactive && styles.inactive,
         style,
       ]}>
@@ -142,8 +167,12 @@ export function IconButton({ icon, label, onPress, color, badge, testID }: IconB
       hitSlop={8}
       onPress={onPress}
       testID={testID}
-      style={({ pressed }) => [styles.iconButton, { backgroundColor: theme.surfaceAlt }, pressed && styles.pressed]}>
-      <Icon name={icon} size={22} color={color ?? theme.text} />
+      style={({ pressed }) => [
+        styles.iconButton,
+        { backgroundColor: theme.surface, borderColor: theme.panelBorder, boxShadow: raisedShadow(theme) },
+        pressed && styles.pressed,
+      ]}>
+      <Icon name={icon} size={24} color={color ?? theme.primary} />
       {badge ? (
         <View style={[styles.badge, { backgroundColor: theme.danger }]}>
           <Text style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Text>
@@ -153,12 +182,49 @@ export function IconButton({ icon, label, onPress, color, badge, testID }: IconB
   );
 }
 
+interface IconBadgeProps {
+  icon: IconName;
+  /** A `#rrggbb` colour. */
+  color: string;
+  size?: number;
+  /** A pale disc with a coloured icon, instead of a coloured disc with a white icon. */
+  soft?: boolean;
+}
+
+/** A round badge with an icon in it. */
+export function IconBadge({ icon, color, size = 40, soft = false }: IconBadgeProps) {
+  const theme = useTheme();
+  return (
+    <View
+      style={[
+        styles.iconBadge,
+        { width: size, height: size, borderRadius: size / 2 },
+        soft
+          ? { backgroundColor: alpha(color, 0.16) }
+          : {
+              backgroundColor: color,
+              backgroundImage: verticalGradient(tint(color, 0.3), color),
+              boxShadow: `${raisedShadow(theme)}, inset 0px 1px 0px rgba(255, 255, 255, 0.5)`,
+            },
+      ]}>
+      <Icon name={icon} size={Math.round(size * 0.54)} color={soft ? color : '#FFFFFF'} />
+    </View>
+  );
+}
+
 // --- Containers ------------------------------------------------------------
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const theme = useTheme();
   return (
-    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }, style]}>{children}</View>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface, borderColor: theme.panelBorder, boxShadow: panelShadow(theme) },
+        style,
+      ]}>
+      {children}
+    </View>
   );
 }
 
@@ -172,28 +238,39 @@ interface ScreenProps {
   testID?: string;
 }
 
-export function Screen({ children, scroll = true, edges = ['top', 'left', 'right'], contentStyle, testID }: ScreenProps) {
+/** The soft sky that sits behind every page. */
+function useBackdrop(): ViewStyle {
   const theme = useTheme();
+  return {
+    backgroundColor: theme.background,
+    backgroundImage: verticalGradient(theme.backgroundTop, theme.backgroundBottom),
+  };
+}
+
+export function Screen({ children, scroll = true, edges = ['top', 'left', 'right'], contentStyle, testID }: ScreenProps) {
+  const backdrop = useBackdrop();
   const content = <View style={[styles.content, contentStyle]}>{children}</View>;
   return (
-    <SafeAreaView edges={edges} style={[styles.screen, { backgroundColor: theme.background }]} testID={testID}>
-      {scroll ? (
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
-          {content}
-        </ScrollView>
-      ) : (
-        content
-      )}
-    </SafeAreaView>
+    <View style={[styles.screen, backdrop]} testID={testID}>
+      <SafeAreaView edges={edges} style={styles.screen}>
+        {scroll ? (
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}>
+            {content}
+          </ScrollView>
+        ) : (
+          content
+        )}
+      </SafeAreaView>
+    </View>
   );
 }
 
 export function Centered({ children }: { children: ReactNode }) {
-  const theme = useTheme();
-  return <View style={[styles.centered, { backgroundColor: theme.background }]}>{children}</View>;
+  const backdrop = useBackdrop();
+  return <View style={[styles.centered, backdrop]}>{children}</View>;
 }
 
 export function Loading({ label }: { label?: string }) {
@@ -219,15 +296,23 @@ interface TextFieldProps extends TextInputProps {
   prefix?: string;
 }
 
-export function TextField({ label, hint, error, prefix, style, ...rest }: TextFieldProps) {
+/** On the web, hide the browser's own focus outline: the field's border shows focus instead. */
+const noBrowserOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : undefined;
+
+export function TextField({ label, hint, error, prefix, style, onFocus, onBlur, ...rest }: TextFieldProps) {
   const theme = useTheme();
+  // The field being typed in gets a blue border (in place of the browser's own boxy outline on the web).
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <AppText variant="label">{label}</AppText>
       <View
         style={[
           styles.inputWrap,
-          { backgroundColor: theme.surface, borderColor: error ? theme.danger : theme.border },
+          {
+            backgroundColor: theme.surface,
+            borderColor: error ? theme.danger : focused ? theme.primary : theme.border,
+          },
         ]}>
         {prefix ? (
           <AppText muted style={styles.inputPrefix}>
@@ -238,7 +323,15 @@ export function TextField({ label, hint, error, prefix, style, ...rest }: TextFi
           accessibilityLabel={label}
           placeholderTextColor={theme.textMuted}
           {...rest}
-          style={[styles.input, { color: theme.text }, style]}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
+          style={[styles.input, noBrowserOutline, { color: theme.text }, style]}
         />
       </View>
       {error ? (
@@ -261,12 +354,12 @@ export function Banner({ text, tone = 'info', icon }: { text: string; tone?: Ban
   const tones: Record<BannerTone, { background: string; text: string; icon: IconName }> = {
     info: { background: theme.primarySoft, text: theme.text, icon: 'information-outline' },
     danger: { background: theme.dangerSoft, text: theme.danger, icon: 'alert-circle-outline' },
-    success: { background: theme.surfaceAlt, text: theme.success, icon: 'check' },
+    success: { background: alpha(theme.success, 0.14), text: theme.success, icon: 'check-circle-outline' },
   };
   const chosen = tones[tone];
   return (
     <View style={[styles.banner, { backgroundColor: chosen.background }]} accessibilityRole="alert">
-      <Icon name={icon ?? chosen.icon} size={18} color={chosen.text} />
+      <Icon name={icon ?? chosen.icon} size={20} color={tone === 'info' ? theme.primary : chosen.text} />
       <AppText variant="caption" color={chosen.text} style={styles.bannerText}>
         {text}
       </AppText>
@@ -285,8 +378,8 @@ export function EmptyState({ icon, title, message, children }: EmptyStateProps) 
   const theme = useTheme();
   return (
     <View style={styles.empty}>
-      <View style={[styles.emptyIcon, { backgroundColor: theme.primarySoft }]}>
-        <Icon name={icon} size={32} color={theme.primary} />
+      <View style={styles.emptyIcon}>
+        <IconBadge icon={icon} color={theme.primary} size={76} />
       </View>
       <AppText variant="heading" center>
         {title}
@@ -318,7 +411,7 @@ export function ListRow({ icon, title, onPress, danger = false, value, testID }:
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => [styles.listRow, pressed && styles.pressed]}>
-      <Icon name={icon} size={22} color={color} />
+      <IconBadge icon={icon} color={danger ? theme.danger : theme.primary} size={36} soft />
       <AppText color={color} style={styles.listRowTitle}>
         {title}
       </AppText>
@@ -359,19 +452,26 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 50,
     paddingHorizontal: spacing.xl,
-    borderRadius: radius.md,
-    borderWidth: 1,
+    borderRadius: radius.pill,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  buttonSmall: { minHeight: 36, paddingHorizontal: spacing.md, borderRadius: radius.sm },
-  buttonText: { fontSize: 16, fontWeight: '700' },
-  buttonTextSmall: { fontSize: 14, fontWeight: '700' },
+  buttonSmall: { minHeight: 38, paddingHorizontal: spacing.lg },
+  buttonText: { fontSize: 16, lineHeight: 22, fontFamily: fonts.heavy },
+  buttonTextSmall: { fontSize: 14, lineHeight: 20, fontFamily: fonts.heavy },
   pressed: { opacity: 0.7 },
   inactive: { opacity: 0.45 },
-  iconButton: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  iconButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconBadge: { alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
     top: -2,
@@ -383,40 +483,45 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  badgeText: { color: '#FFFFFF', fontSize: 11, lineHeight: 14, fontFamily: fonts.black },
   card: { borderRadius: radius.lg, borderWidth: 1, padding: spacing.lg, gap: spacing.md },
   field: { gap: spacing.xs },
   inputWrap: {
-    minHeight: 50,
+    minHeight: 52,
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: 2,
     paddingHorizontal: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
   },
   inputPrefix: { marginRight: 2 },
-  input: { flex: 1, fontSize: 16, paddingVertical: spacing.md, minWidth: 0 },
+  input: {
+    flex: 1,
+    fontSize: 16,
+    fontFamily: fonts.body,
+    paddingVertical: spacing.md,
+    minWidth: 0,
+  },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 2,
     borderRadius: radius.md,
   },
-  bannerText: { flex: 1 },
+  bannerText: { flex: 1, fontFamily: fonts.bold },
   empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg },
-  emptyIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
+  emptyIcon: { marginBottom: spacing.sm },
   emptyActions: { marginTop: spacing.md, gap: spacing.sm, alignSelf: 'stretch' },
-  listRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
-  listRowTitle: { flex: 1 },
-  divider: { height: StyleSheet.hairlineWidth },
-  sectionTitle: { fontWeight: '700', letterSpacing: 0.6, marginBottom: -spacing.sm, marginTop: spacing.sm },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm + 2 },
+  listRowTitle: { flex: 1, fontFamily: fonts.bold },
+  divider: { height: 1 },
+  sectionTitle: {
+    fontFamily: fonts.heavy,
+    letterSpacing: 0.8,
+    marginBottom: -spacing.sm,
+    marginTop: spacing.sm,
+    marginLeft: spacing.xs,
+  },
 });

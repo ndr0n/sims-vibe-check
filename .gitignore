@@ -49,3 +49,6 @@ example
 dist-demo/
 dist-live/
 store-screenshots/
+
+# Screenshots of the current look, for a quick view (not part of the app)
+preview/

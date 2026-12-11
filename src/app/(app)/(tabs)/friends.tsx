@@ -29,8 +29,13 @@ function FriendCard({ friend, now, onOpen }: { friend: Friend; now: number; onOp
       testID={`friend-card-${friend.username}`}
       style={({ pressed }) => pressed && styles.pressed}>
       <Card>
-        <UserRow user={friend} detail={timeAgo(friend.needs.updatedAt, now)}>
-          <VibeBadge vibe={vibe} />
+        <UserRow user={friend}>
+          <View style={styles.vibe}>
+            <VibeBadge vibe={vibe} />
+            <AppText variant="caption" numberOfLines={1}>
+              {timeAgo(friend.needs.updatedAt, now)}
+            </AppText>
+          </View>
         </UserRow>
         <MiniBars levels={friend.needs.levels} />
       </Card>
@@ -174,5 +179,6 @@ const styles = StyleSheet.create({
   title: { flex: 1 },
   requestActions: { flexDirection: 'row', gap: spacing.sm },
   grow: { flex: 1 },
+  vibe: { alignItems: 'flex-end', gap: 2 },
   pressed: { opacity: 0.75 },
 });

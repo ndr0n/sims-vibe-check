@@ -101,7 +101,7 @@ export default function SignInScreen() {
                   ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
                   : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
               }
-              cornerRadius={radius.md}
+              cornerRadius={25}
               style={styles.appleButton}
               onPress={() => {
                 if (!busy) void attempt('apple', () => signInWithApple(backend));
@@ -194,8 +194,8 @@ const styles = StyleSheet.create({
   appleButton: { width: '100%', height: 50 },
   googleButton: {
     minHeight: 50,
-    borderRadius: radius.md,
-    borderWidth: 1,
+    borderRadius: radius.pill,
+    borderWidth: 2,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

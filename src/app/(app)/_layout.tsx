@@ -54,11 +54,12 @@ export default function AppLayout() {
       <PendingInvite />
       <Stack
         screenOptions={{
-          headerTitleStyle: { fontFamily: headingFont, fontWeight: '700' },
+          headerTitleStyle: { fontFamily: headingFont, color: theme.text },
           headerTintColor: theme.primary,
           headerBackButtonDisplayMode: 'minimal',
           headerShadowVisible: false,
-          headerStyle: { backgroundColor: theme.background },
+          // The same blue as the top of the page behind it, so the two run together.
+          headerStyle: { backgroundColor: theme.backgroundTop },
           contentStyle: { backgroundColor: theme.background },
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { levelColor } from '../../src/features/needs/levelColor';
+import { levelColor, levelShades } from '../../src/features/needs/levelColor';
 import { NEED_KEYS, NEEDS, clampLevel, defaultLevels, isNewer, levelsFromRow, type NeedLevels } from '../../src/features/needs/needs';
 import { vibeOf } from '../../src/features/needs/vibe';
 
@@ -69,12 +69,29 @@ test('one empty need drags the vibe down more than an average would', () => {
   assert.equal(vibe.tier, 'okay');
 });
 
-test('bar colours run from red through amber to green', () => {
-  assert.equal(levelColor(0), '#e5484d');
-  assert.equal(levelColor(50), '#f5a623');
-  assert.equal(levelColor(100), '#30a46c');
+test('bar colours run from red through orange, yellow and lime to green', () => {
+  assert.equal(levelColor(0), '#eb4d3d');
+  assert.equal(levelColor(25), '#ff8624');
+  assert.equal(levelColor(45), '#ffc81f');
+  assert.equal(levelColor(68), '#8cd232');
+  assert.equal(levelColor(100), '#2bc45d');
+  // Red fades out and green comes in as the level rises.
+  const red = (level: number) => parseInt(levelColor(level).slice(1, 3), 16);
+  for (let level = 46; level <= 100; level += 1) assert.ok(red(level) <= red(level - 1), `red falls at ${level}`);
   assert.equal(levelColor(-20), levelColor(0));
   assert.equal(levelColor(500), levelColor(100));
   assert.equal(levelColor(Number.NaN), levelColor(0));
   for (let level = 0; level <= 100; level += 1) assert.match(levelColor(level), /^#[0-9a-f]{6}$/);
+});
+
+test('each meter colour comes with a lighter top, a darker edge and a readable ink', () => {
+  for (const level of [0, 25, 50, 75, 100]) {
+    const shades = levelShades(level);
+    assert.equal(shades.base, levelColor(level));
+    for (const shade of Object.values(shades)) assert.match(shade, /^#[0-9a-f]{6}$/);
+    const brightness = (hex: string) => parseInt(hex.slice(1, 3), 16) + parseInt(hex.slice(3, 5), 16) + parseInt(hex.slice(5, 7), 16);
+    assert.ok(brightness(shades.light) > brightness(shades.base), `light is lighter at ${level}`);
+    assert.ok(brightness(shades.dark) < brightness(shades.base), `dark is darker at ${level}`);
+    assert.ok(brightness(shades.ink) < brightness(shades.dark), `ink is darkest at ${level}`);
+  }
 });

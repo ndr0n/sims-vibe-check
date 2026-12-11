@@ -1,18 +1,40 @@
+import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
+import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
+import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
+import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet } from 'react-native';
+import { useEffect } from 'react';
+import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ReportProvider } from '@/features/safety/ReportProvider';
 import { AuthProvider } from '@/state/AuthProvider';
 import { queryClient } from '@/state/queryClient';
-import { headingFont } from '@/theme/theme';
+import { fonts, headingFont } from '@/theme/theme';
 import { useIsDark, useTheme } from '@/theme/useTheme';
+
+// On phones, keep the launch screen up until the lettering has loaded, so
+// text never appears in one typeface and then jumps to another.
+void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const theme = useTheme();
   const dark = useIsDark();
+  const [fontsLoaded, fontsError] = useFonts({
+    [fonts.body]: Nunito_600SemiBold,
+    [fonts.bold]: Nunito_700Bold,
+    [fonts.heavy]: Nunito_800ExtraBold,
+    [fonts.black]: Nunito_900Black,
+  });
+  // If the typeface cannot be loaded, carry on with the phone's own.
+  const fontsSettled = fontsLoaded || fontsError !== null;
+  useEffect(() => {
+    if (fontsSettled) SplashScreen.hide();
+  }, [fontsSettled]);
   const base = dark ? DarkTheme : DefaultTheme;
   const navigationTheme = {
     ...base,
@@ -27,6 +49,10 @@ export default function RootLayout() {
     },
   };
 
+  // The website never waits here: its pages are prepared ahead of time and
+  // must come out the same in the browser.
+  if (Platform.OS !== 'web' && !fontsSettled) return null;
+
   return (
     <GestureHandlerRootView style={styles.root}>
       <QueryClientProvider client={queryClient}>
@@ -36,9 +62,11 @@ export default function RootLayout() {
               <Stack
                 screenOptions={{
                   headerShown: false,
-                  headerTitleStyle: { fontFamily: headingFont, fontWeight: '700' },
+                  headerTitleStyle: { fontFamily: headingFont, color: theme.text },
                   headerTintColor: theme.primary,
                   headerBackButtonDisplayMode: 'minimal',
+                  headerShadowVisible: false,
+                  headerStyle: { backgroundColor: theme.backgroundTop },
                   contentStyle: { backgroundColor: theme.background },
                 }}>
                 <Stack.Screen name="(app)" />

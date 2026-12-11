@@ -1,20 +1,37 @@
 import { StyleSheet, View } from 'react-native';
 
-import { levelColor } from '../features/needs/levelColor';
-import type { Vibe } from '../features/needs/vibe';
-import { radius, spacing } from '../theme/theme';
+import { levelShades } from '../features/needs/levelColor';
+import type { Vibe, VibeTier } from '../features/needs/vibe';
+import { fonts, radius, spacing, verticalGradient } from '../theme/theme';
+import { Icon, type IconName } from './Icon';
 import { AppText } from './ui';
 
-/** A coloured pill with the overall vibe, e.g. "Good vibes · 72". */
+const FACES: Record<VibeTier, IconName> = {
+  thriving: 'emoticon-excited',
+  good: 'emoticon-happy',
+  okay: 'emoticon-neutral',
+  low: 'emoticon-sad',
+  critical: 'emoticon-dead',
+};
+
+/** A glossy pill with a face and the overall vibe, e.g. "Good vibes · 72". */
 export function VibeBadge({ vibe, large = false }: { vibe: Vibe; large?: boolean }) {
-  const color = levelColor(vibe.score);
+  const shades = levelShades(vibe.score);
   return (
     <View
       accessible
       accessibilityLabel={`Overall vibe: ${vibe.label}, ${vibe.score} out of 100`}
-      style={[styles.pill, large && styles.large, { backgroundColor: `${color}26` }]}>
-      <View style={[styles.dot, { backgroundColor: color }]} />
-      <AppText variant={large ? 'label' : 'caption'} color={color} style={styles.text}>
+      style={[
+        styles.pill,
+        large && styles.large,
+        {
+          backgroundColor: shades.base,
+          backgroundImage: verticalGradient(shades.light, shades.base),
+          boxShadow: `0px 2px 0px ${shades.dark}, inset 0px 1px 0px rgba(255, 255, 255, 0.55)`,
+        },
+      ]}>
+      <Icon name={FACES[vibe.tier]} size={large ? 22 : 17} color={shades.ink} />
+      <AppText variant={large ? 'label' : 'caption'} color={shades.ink} style={styles.text} numberOfLines={1}>
         {vibe.label} · {vibe.score}
       </AppText>
     </View>
@@ -26,12 +43,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: 6,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 4,
+    gap: 5,
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.sm + 3,
+    paddingVertical: 3,
+    marginBottom: 2,
     borderRadius: radius.pill,
   },
-  large: { paddingHorizontal: spacing.md, paddingVertical: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  text: { fontWeight: '700' },
+  large: { paddingLeft: spacing.sm + 2, paddingRight: spacing.md + 2, paddingVertical: 6, gap: 7 },
+  text: { fontFamily: fonts.black },
 });

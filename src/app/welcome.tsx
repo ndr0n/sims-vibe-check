@@ -3,17 +3,17 @@ import { Link, Redirect } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppMark } from '@/components/AppMark';
-import { Icon, type IconName } from '@/components/Icon';
-import { AppText, Button, Card, Screen } from '@/components/ui';
+import type { IconName } from '@/components/Icon';
+import { AppText, Button, Card, IconBadge, Screen } from '@/components/ui';
 import { APP_NAME, APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config';
 import { useAuth } from '@/state/AuthProvider';
-import { spacing } from '@/theme/theme';
+import { fonts, spacing } from '@/theme/theme';
 import { useTheme } from '@/theme/useTheme';
 
-const POINTS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'chart-bar', title: 'Eight needs, one glance', text: 'Hunger, energy, fun, social and more. Slide each bar to match how you feel.' },
-  { icon: 'account-heart', title: 'Friends see it live', text: 'Change a bar and your friends see it move straight away.' },
-  { icon: 'lock-outline', title: 'Only people you accept', text: 'Nobody sees your needs until you approve their request.' },
+const POINTS: { icon: IconName; color: string; title: string; text: string }[] = [
+  { icon: 'heart-pulse', color: '#35BE6A', title: 'Eight needs, one glance', text: 'Hunger, energy, fun, social and more. Slide each bar to match how you feel.' },
+  { icon: 'account-heart', color: '#EE5A9E', title: 'Friends see it live', text: 'Change a bar and your friends see it move straight away.' },
+  { icon: 'lock', color: '#2F9FF2', title: 'Only people you accept', text: 'Nobody sees your needs until you approve their request.' },
 ];
 
 /** The public home page of the website. The app itself never shows this. */
@@ -55,9 +55,7 @@ export default function WelcomeScreen() {
       <Card>
         {POINTS.map((point) => (
           <View key={point.title} style={styles.point}>
-            <View style={[styles.pointIcon, { backgroundColor: theme.primarySoft }]}>
-              <Icon name={point.icon} size={22} color={theme.primary} />
-            </View>
+            <IconBadge icon={point.icon} color={point.color} size={46} />
             <View style={styles.pointText}>
               <AppText variant="label">{point.title}</AppText>
               <AppText variant="caption">{point.text}</AppText>
@@ -67,16 +65,16 @@ export default function WelcomeScreen() {
       </Card>
 
       <View style={styles.footer}>
-        <Link href="/legal/privacy" style={{ color: theme.primary }}>
+        <Link href="/legal/privacy" style={[styles.link, { color: theme.primary }]}>
           Privacy policy
         </Link>
-        <Link href="/legal/terms" style={{ color: theme.primary }}>
+        <Link href="/legal/terms" style={[styles.link, { color: theme.primary }]}>
           Terms of use
         </Link>
-        <Link href="/legal/delete-account" style={{ color: theme.primary }}>
+        <Link href="/legal/delete-account" style={[styles.link, { color: theme.primary }]}>
           Delete your account
         </Link>
-        <Link href="/sign-in" style={{ color: theme.textMuted }}>
+        <Link href="/sign-in" style={[styles.link, { color: theme.textMuted }]}>
           Tester sign-in
         </Link>
       </View>
@@ -88,7 +86,7 @@ const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xl },
   stores: { gap: spacing.sm },
   point: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  pointIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  link: { fontFamily: fonts.bold, fontSize: 14 },
   pointText: { flex: 1, gap: 2 },
   footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: spacing.lg, rowGap: spacing.sm },
 });

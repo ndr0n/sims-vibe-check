@@ -1,5 +1,6 @@
 /**
- * The meter itself.
+ * The meter itself: a thick glossy pill that fills from the left, green when
+ * full, yellow in the middle, red when nearly empty.
  *
  * Read-only by default. Pass `onCommit` to make it adjustable:
  *   - drag sideways to change it (vertical drags still scroll the page)
@@ -19,9 +20,10 @@ import {
 } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
-import { levelColor } from '../features/needs/levelColor';
+import { levelShades } from '../features/needs/levelColor';
 import { clampLevel } from '../features/needs/needs';
 import { tick } from '../lib/haptics';
+import { GLOSS } from '../theme/theme';
 import { useTheme } from '../theme/useTheme';
 
 interface NeedBarProps {
@@ -137,7 +139,7 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
     if (event.nativeEvent.actionName === 'decrement') onCommit?.(clampLevel(level - ACCESSIBILITY_STEP));
   };
 
-  const color = levelColor(shown);
+  const shades = levelShades(shown);
   const knobSize = height - 8;
   const width = fill.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
 
@@ -153,7 +155,16 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
       onPress={onTap}
       onLayout={onLayout}
       testID={testID}
-      style={[styles.track, { height, borderRadius: height / 2, backgroundColor: theme.track }]}>
+      style={[
+        styles.track,
+        {
+          height,
+          borderRadius: height / 2,
+          backgroundColor: theme.track,
+          // The empty part looks pressed in.
+          boxShadow: `inset 0px 2px 4px ${theme.shadow}`,
+        },
+      ]}>
       <Animated.View
         pointerEvents="none"
         style={[
@@ -164,16 +175,38 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
             minWidth: adjustable ? height : shown > 0 ? height / 2 : 0,
             height,
             borderRadius: height / 2,
-            backgroundColor: color,
+            backgroundColor: shades.base,
+            backgroundImage: `linear-gradient(180deg, ${shades.light} 0%, ${shades.base} 55%, ${shades.dark} 100%)`,
           },
         ]}>
+        {/* The shine along the top of the fill. */}
+        <View
+          style={[
+            styles.gloss,
+            {
+              left: height * 0.3,
+              right: height * 0.3,
+              height: height * 0.26,
+              borderRadius: height * 0.13,
+              backgroundColor: `rgba(255, 255, 255, ${GLOSS})`,
+            },
+          ]}
+        />
         {adjustable ? (
           <View
             style={[
               styles.knob,
               { width: knobSize, height: knobSize, borderRadius: knobSize / 2, backgroundColor: theme.knob },
-            ]}
-          />
+            ]}>
+            <View
+              style={{
+                width: knobSize * 0.36,
+                height: knobSize * 0.36,
+                borderRadius: knobSize * 0.18,
+                backgroundColor: shades.dark,
+              }}
+            />
+          </View>
         ) : null}
       </Animated.View>
     </Pressable>
@@ -192,12 +225,11 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
 const styles = StyleSheet.create({
   track: { width: '100%', overflow: 'hidden', justifyContent: 'center' },
   fill: { alignItems: 'flex-end', justifyContent: 'center' },
+  gloss: { position: 'absolute', top: 3 },
   knob: {
     marginRight: 4,
-    shadowColor: '#000000',
-    shadowOpacity: 0.18,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0px 1px 3px rgba(0, 0, 0, 0.3)',
   },
 });

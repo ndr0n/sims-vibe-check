@@ -2,16 +2,22 @@ import { StyleSheet, View } from 'react-native';
 
 import { levelColor } from '../features/needs/levelColor';
 import { NEEDS, type NeedLevels } from '../features/needs/needs';
-import { spacing } from '../theme/theme';
 import { useTheme } from '../theme/useTheme';
 import { Icon } from './Icon';
 import { NEED_ICONS } from './needIcons';
 
-/** All eight needs at a glance, for a friend's card: two columns of slim bars. */
+const HEIGHT = 40;
+const WIDTH = 14;
+
+/**
+ * All eight needs at a glance, for a friend's card: a row of small upright
+ * meters, each over its icon. Plain views, because a long friends list draws
+ * a lot of these and they change live.
+ */
 export function MiniBars({ levels }: { levels: NeedLevels }) {
   const theme = useTheme();
   return (
-    <View style={styles.grid}>
+    <View style={styles.row}>
       {NEEDS.map((need) => {
         const level = levels[need.key];
         return (
@@ -20,15 +26,15 @@ export function MiniBars({ levels }: { levels: NeedLevels }) {
             style={styles.cell}
             accessible
             accessibilityLabel={`${need.label} ${level} out of 100`}>
-            <Icon name={NEED_ICONS[need.key]} size={14} color={theme.textMuted} />
             <View style={[styles.track, { backgroundColor: theme.track }]}>
               <View
                 style={[
                   styles.fill,
-                  { width: `${level}%`, minWidth: level > 0 ? 4 : 0, backgroundColor: levelColor(level) },
+                  { height: `${level}%`, minHeight: level > 0 ? WIDTH / 2 : 0, backgroundColor: levelColor(level) },
                 ]}
               />
             </View>
+            <Icon name={NEED_ICONS[need.key]} size={15} color={theme.textMuted} />
           </View>
         );
       })}
@@ -37,8 +43,8 @@ export function MiniBars({ levels }: { levels: NeedLevels }) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.sm },
-  cell: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, width: '46%', flexGrow: 1 },
-  track: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 4 },
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  cell: { flex: 1, alignItems: 'center', gap: 5 },
+  track: { width: WIDTH, height: HEIGHT, borderRadius: WIDTH / 2, overflow: 'hidden', justifyContent: 'flex-end' },
+  fill: { width: WIDTH, borderRadius: WIDTH / 2 },
 });

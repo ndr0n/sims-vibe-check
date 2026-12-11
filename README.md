@@ -56,6 +56,16 @@ npm run deploy:web    # publish the privacy policy, terms and invite pages
 
 `test:db`, `smoke` and `check:live` create and delete test accounts. Run them against the local stack, or against your hosted project only before it has real users.
 
+## The look
+
+Bright sky-blue pages, white rounded panels, glossy green-to-red meters, round colourful badges and rounded lettering. It is this app's own artwork: no logo, icon, typeface or screen from any game is used.
+
+- Colours for day and night, shapes, shadows and the amount of gloss: `src/theme/theme.ts`.
+- The meter colours (green when full, through lime, yellow and orange to red): `src/features/needs/levelColor.ts`.
+- Each need's badge colour and icon: `src/components/needIcons.ts`.
+- Lettering: [Nunito](https://fonts.google.com/specimen/Nunito) (SIL Open Font License, free for commercial use), loaded in `src/app/_layout.tsx`.
+- App icon, splash image and Google Play graphics: edit `scripts/make-icons.mts`, then `npm run icons`. The splash and Android icon background colour are in `app.json`.
+
 ## What has been verified, and what has not
 
 Verified on the development machine (Linux, no phone, no Mac):
