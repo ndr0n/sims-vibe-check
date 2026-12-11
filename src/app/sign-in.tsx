@@ -10,6 +10,7 @@ import { AppText, Banner, Button, Loading, Screen, TextField } from '@/component
 import { isAgeBlocked } from '@/lib/ageGate';
 import { APP_NAME, BACKEND_MODE, IS_DEMO, MINIMUM_AGE } from '@/lib/config';
 import { isAppleSignInAvailable, signInWithApple, signInWithGoogle } from '@/lib/nativeSignIn';
+import { useHydrated } from '@/lib/useHydrated';
 import { useAuth } from '@/state/AuthProvider';
 import { radius, spacing } from '@/theme/theme';
 import { useIsDark, useTheme } from '@/theme/useTheme';
@@ -24,7 +25,10 @@ export default function SignInScreen() {
   const [showEmail, setShowEmail] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [ageBlocked] = useState(() => isAgeBlocked());
+  // Read from this device's storage, which a pre-rendered web page cannot see yet.
+  const hydrated = useHydrated();
+  const [blockedAtStart] = useState(() => isAgeBlocked());
+  const ageBlocked = hydrated && blockedAtStart;
 
   useEffect(() => {
     let active = true;

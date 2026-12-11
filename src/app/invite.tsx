@@ -10,6 +10,8 @@ import { FoundUserCard } from '@/features/friends/FoundUserCard';
 import { formatFriendCode } from '@/features/profile/avatars';
 import { APP_NAME, APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config';
 import { appInviteUrl, cleanFriendCode, setPendingInvite } from '@/lib/links';
+import { returnToTab } from '@/lib/navigation';
+import { useHydrated } from '@/lib/useHydrated';
 import { useAuth } from '@/state/AuthProvider';
 import { spacing } from '@/theme/theme';
 
@@ -24,6 +26,8 @@ export default function InviteScreen() {
   const code = cleanFriendCode(params.code);
   const router = useRouter();
   const { status, backend } = useAuth();
+  // The pre-rendered web page does not know the code in the address yet.
+  const hydrated = useHydrated();
 
   const lookup = useQuery({
     queryKey: ['invite', code],
@@ -32,6 +36,8 @@ export default function InviteScreen() {
     staleTime: 0,
   });
 
+  if (!hydrated) return <Loading />;
+
   if (code === '') {
     return (
       <Screen edges={['left', 'right', 'bottom']}>
@@ -39,7 +45,7 @@ export default function InviteScreen() {
           icon="link-variant"
           title="This invite link isn't valid"
           message="Ask your friend to send it again, or add them by username instead.">
-          <Button title={`Open ${APP_NAME}`} onPress={() => router.replace('/')} />
+          <Button title={`Open ${APP_NAME}`} onPress={() => returnToTab(router, '/')} />
         </EmptyState>
       </Screen>
     );
@@ -57,7 +63,7 @@ export default function InviteScreen() {
         {lookup.isSuccess && !lookup.data ? (
           <Banner text="Nobody has this friend code any more. Ask your friend for a new link." />
         ) : null}
-        <Button title="Done" variant="secondary" onPress={() => router.replace('/friends')} />
+        <Button title="Done" variant="secondary" onPress={() => returnToTab(router, '/friends')} />
       </Screen>
     );
   }

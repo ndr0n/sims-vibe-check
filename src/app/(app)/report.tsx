@@ -7,6 +7,7 @@ import { REPORT_REASONS, type ReportReason } from '@/backend/types';
 import { Icon } from '@/components/Icon';
 import { AppText, Button, Card, Screen, TextField } from '@/components/ui';
 import { notify } from '@/lib/confirm';
+import { returnToTab } from '@/lib/navigation';
 import { useAction } from '@/lib/useAction';
 import { useAuth } from '@/state/AuthProvider';
 import { queryKeys } from '@/state/queryClient';
@@ -43,7 +44,7 @@ export default function ReportScreen() {
     void queryClient.invalidateQueries({ queryKey: queryKeys.friends });
     void queryClient.invalidateQueries({ queryKey: queryKeys.blocked });
     notify('Report sent', 'Thanks. We review reports within 24 hours.');
-    router.replace('/friends');
+    returnToTab(router, '/friends');
   };
 
   return (

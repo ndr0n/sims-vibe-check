@@ -211,6 +211,9 @@ export function createSupabaseBackend(client: SupabaseClient, options: SupabaseB
 
     async signOut() {
       await attempt(async () => {
+        // Nothing to do when already signed out (for example right after deleting the account).
+        const { data } = await client.auth.getSession();
+        if (!data.session) return;
         // 'local' always clears this device, even when the server is unreachable.
         const { error } = await client.auth.signOut({ scope: 'local' });
         if (error) throw error;

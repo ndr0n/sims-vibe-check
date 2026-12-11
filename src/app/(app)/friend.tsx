@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
@@ -9,6 +9,7 @@ import { AppText, Button, Card, EmptyState, Loading, Screen } from '@/components
 import { NEEDS } from '@/features/needs/needs';
 import { vibeOf } from '@/features/needs/vibe';
 import { confirm } from '@/lib/confirm';
+import { returnToTab } from '@/lib/navigation';
 import { timeAgo } from '@/lib/time';
 import { useAction } from '@/lib/useAction';
 import { useNow } from '@/lib/useNow';
@@ -37,7 +38,7 @@ export default function FriendScreen() {
           icon="account-remove-outline"
           title="Not in your friends"
           message="This person is no longer in your friends list.">
-          <Button title="Back to friends" onPress={() => router.replace('/friends')} />
+          <Button title="Back to friends" onPress={() => returnToTab(router, '/friends')} />
         </EmptyState>
       </Screen>
     );
@@ -47,7 +48,7 @@ export default function FriendScreen() {
 
   const leave = () => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.friends });
-    router.replace('/friends');
+    returnToTab(router, '/friends');
   };
 
   const remove = async () => {
@@ -77,7 +78,6 @@ export default function FriendScreen() {
 
   return (
     <Screen edges={['left', 'right']} testID="screen-friend">
-      <Stack.Screen options={{ title: friend.displayName }} />
 
       <View style={styles.header}>
         <Avatar emoji={friend.avatarEmoji} color={friend.avatarColor} size={84} />

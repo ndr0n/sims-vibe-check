@@ -37,11 +37,28 @@ interface NeedBarProps {
 
 const ACCESSIBILITY_STEP = 10;
 
+/**
+ * Where on the bar a tap landed, in pixels from its left edge.
+ * Phones report it directly; in a browser a click only knows its place in the
+ * window, so it is measured against the bar.
+ */
+function tapPosition(event: GestureResponderEvent): number | undefined {
+  const native = event.nativeEvent as { locationX?: unknown; clientX?: unknown };
+  if (typeof native.locationX === 'number') return native.locationX;
+  const bar = event.currentTarget as unknown as { getBoundingClientRect?: () => { left: number } } | null;
+  if (typeof native.clientX === 'number' && typeof bar?.getBoundingClientRect === 'function') {
+    return native.clientX - bar.getBoundingClientRect().left;
+  }
+  return undefined;
+}
+
 export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID }: NeedBarProps) {
   const theme = useTheme();
   const adjustable = onCommit !== undefined;
   const widthRef = useRef(0);
-  const lastDragLevel = useRef(level);
+  // The level under the finger during the current drag (null: no drag, or nothing usable yet).
+  const dragValue = useRef<number | null>(null);
+  const dragEndedAt = useRef(0);
   const [dragLevel, setDragLevel] = useState<number | null>(null);
   const shown = dragLevel ?? level;
 
@@ -59,9 +76,20 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
     return () => animation.stop();
   }, [fill, shown, dragging]);
 
-  const levelAt = (x: number): number => {
+  /** The level for a horizontal position on the bar. Null when it cannot be worked out. */
+  const levelAt = (x: number | undefined): number | null => {
     const width = widthRef.current;
-    return width > 0 ? clampLevel((x / width) * 100) : level;
+    if (typeof x !== 'number' || !Number.isFinite(x) || !(width > 0)) return null;
+    return clampLevel((x / width) * 100);
+  };
+
+  const dragTo = (x: number): boolean => {
+    const next = levelAt(x);
+    if (next === null || next === dragValue.current) return false;
+    dragValue.current = next;
+    setDragLevel(next);
+    onPreview?.(next);
+    return true;
   };
 
   const pan = usePanGesture({
@@ -72,23 +100,19 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
     activeOffsetX: [-6, 6],
     failOffsetY: [-14, 14],
     onActivate: (event) => {
-      const next = levelAt(event.x);
-      lastDragLevel.current = next;
-      setDragLevel(next);
-      onPreview?.(next);
+      dragValue.current = null;
+      dragTo(event.x);
       tick();
     },
     onUpdate: (event) => {
-      const next = levelAt(event.x);
-      if (next === lastDragLevel.current) return;
-      lastDragLevel.current = next;
-      setDragLevel(next);
-      onPreview?.(next);
+      dragTo(event.x);
     },
     onDeactivate: () => {
-      onCommit?.(lastDragLevel.current);
+      if (dragValue.current !== null) onCommit?.(dragValue.current);
+      dragEndedAt.current = Date.now();
     },
     onFinalize: () => {
+      dragValue.current = null;
       setDragLevel(null);
     },
   });
@@ -99,7 +123,10 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
 
   const onTap = (event: GestureResponderEvent) => {
     if (!adjustable) return;
-    const next = levelAt(event.nativeEvent.locationX);
+    // With a mouse, releasing a drag also produces a click: the drag already set the level.
+    if (Date.now() - dragEndedAt.current < 350) return;
+    const next = levelAt(tapPosition(event));
+    if (next === null) return;
     tick();
     onCommit?.(next);
   };
