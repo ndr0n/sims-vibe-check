@@ -10,7 +10,6 @@ import { FoundUserCard } from '@/features/friends/FoundUserCard';
 import { cleanFriendCode, formatFriendCode } from '@/features/profile/avatars';
 import { APP_NAME, APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config';
 import { appInviteUrl, setPendingInvite } from '@/lib/links';
-import { returnToTab } from '@/lib/navigation';
 import { useHydrated } from '@/lib/useHydrated';
 import { useAuth } from '@/state/AuthProvider';
 import { spacing } from '@/theme/theme';
@@ -45,7 +44,7 @@ export default function InviteScreen() {
           icon="link-variant"
           title="This invite link isn't valid"
           message="Ask your friend to send it again, or add them by username instead.">
-          <Button title={`Open ${APP_NAME}`} onPress={() => returnToTab(router, '/')} />
+          <Button title={`Open ${APP_NAME}`} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </EmptyState>
       </Screen>
     );
@@ -63,7 +62,11 @@ export default function InviteScreen() {
         {lookup.isSuccess && !lookup.data ? (
           <Banner text="Nobody has this friend code any more. Ask your friend for a new link." />
         ) : null}
-        <Button title="Done" variant="secondary" onPress={() => returnToTab(router, '/friends')} />
+        <Button
+          title="Done"
+          variant="secondary"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/friends'))}
+        />
       </Screen>
     );
   }

@@ -9,6 +9,7 @@ import { VibeBadge } from '@/components/VibeBadge';
 import { AppText, Banner, Button, Card, EmptyState, IconButton, Loading, Screen, SectionTitle } from '@/components/ui';
 import { errorMessage } from '@/backend/errors';
 import { vibeOf } from '@/features/needs/vibe';
+import { SafetyActions } from '@/features/safety/SafetyActions';
 import { shareInvite } from '@/lib/links';
 import { timeAgo } from '@/lib/time';
 import { useAction } from '@/lib/useAction';
@@ -112,6 +113,7 @@ export default function FriendsScreen() {
                   style={styles.grow}
                 />
               </View>
+              <SafetyActions user={request.user} onBlocked={refresh} />
             </Card>
           ))}
         </>

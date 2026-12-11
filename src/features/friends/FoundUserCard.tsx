@@ -8,6 +8,7 @@ import { success } from '../../lib/haptics';
 import { useAction } from '../../lib/useAction';
 import { useAuth } from '../../state/AuthProvider';
 import { queryKeys } from '../../state/queryClient';
+import { SafetyActions } from '../safety/SafetyActions';
 
 const RELATION_TEXT: Record<Exclude<Relation, 'none' | 'request_received'>, string> = {
   self: "That's you!",
@@ -44,6 +45,9 @@ export function FoundUserCard({ user }: { user: FoundUser }) {
           {RELATION_TEXT[relation]}
         </AppText>
       )}
+      {relation !== 'self' && relation !== 'blocked' ? (
+        <SafetyActions user={user} onBlocked={() => setRelation('blocked')} />
+      ) : null}
     </Card>
   );
 }

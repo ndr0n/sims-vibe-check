@@ -43,6 +43,7 @@ export default function BlockedScreen() {
                 onPress={() => void unblock(person.id)}
                 loading={busy === person.id}
                 disabled={busy !== null}
+                testID={`button-unblock-${person.username}`}
               />
             </UserRow>
           </Card>

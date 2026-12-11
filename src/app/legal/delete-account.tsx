@@ -56,8 +56,9 @@ export default function DeleteAccountInfo() {
 
       <LegalSection title="What is kept">
         <Paragraph>
-          Reports about abuse are kept for up to one year with no link to your deleted account. Backups and server
-          logs held by our hosting provider expire on their normal schedule (up to 30 days).
+          Reports of abuse are kept for up to one year. A report about you keeps the username and display name you had
+          when it was made, but is no longer connected to an account. Backups and server logs held by our hosting
+          provider expire on their normal schedule (up to 30 days).
         </Paragraph>
       </LegalSection>
     </LegalPage>

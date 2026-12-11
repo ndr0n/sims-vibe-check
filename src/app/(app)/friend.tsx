@@ -8,6 +8,7 @@ import { VibeBadge } from '@/components/VibeBadge';
 import { AppText, Button, Card, EmptyState, Loading, Screen } from '@/components/ui';
 import { NEEDS } from '@/features/needs/needs';
 import { vibeOf } from '@/features/needs/vibe';
+import { SafetyActions } from '@/features/safety/SafetyActions';
 import { confirm } from '@/lib/confirm';
 import { returnToTab } from '@/lib/navigation';
 import { timeAgo } from '@/lib/time';
@@ -62,20 +63,6 @@ export default function FriendScreen() {
     if (await run('remove', () => backend.removeFriend(friend.id))) leave();
   };
 
-  const block = async () => {
-    const yes = await confirm({
-      title: `Block ${friend.displayName}?`,
-      message: "They'll be removed from your friends and won't be able to find you or send you requests. They aren't told.",
-      confirmLabel: 'Block',
-      destructive: true,
-    });
-    if (!yes) return;
-    if (await run('block', () => backend.blockUser(friend.id))) {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.blocked });
-      leave();
-    }
-  };
-
   return (
     <Screen edges={['left', 'right']} testID="screen-friend">
 
@@ -111,20 +98,7 @@ export default function FriendScreen() {
           disabled={busy !== null}
           testID="button-remove-friend"
         />
-        <Button
-          title="Block"
-          variant="secondary"
-          icon="block-helper"
-          onPress={() => void block()}
-          loading={busy === 'block'}
-          disabled={busy !== null}
-        />
-        <Button
-          title="Report"
-          variant="ghost"
-          icon="flag-outline"
-          onPress={() => router.push({ pathname: '/report', params: { id: friend.id, name: friend.displayName } })}
-        />
+        <SafetyActions user={friend} onBlocked={leave} />
       </View>
     </Screen>
   );

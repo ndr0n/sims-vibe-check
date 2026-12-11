@@ -114,7 +114,12 @@ export default function ProfileScreen() {
       </Card>
 
       <Card style={styles.list}>
-        <ListRow icon="account-cancel-outline" title="Blocked people" onPress={() => router.push('/blocked')} />
+        <ListRow
+          icon="account-cancel-outline"
+          title="Blocked people"
+          onPress={() => router.push('/blocked')}
+          testID="button-blocked-people"
+        />
         <Divider />
         <ListRow icon="lock-outline" title="Privacy policy" onPress={() => router.push('/legal/privacy')} />
         <Divider />

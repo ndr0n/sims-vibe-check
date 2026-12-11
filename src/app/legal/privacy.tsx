@@ -66,7 +66,7 @@ export default function PrivacyPolicy() {
           items={[
             'Supabase (database, sign-in and live updates) stores the data listed above on our behalf.',
             'Apple and Google handle sign-in when you choose them. They learn that you signed in to this app.',
-            'Expo hosts this website and delivers app updates.',
+            'Expo hosts this website.',
           ]}
         />
         <Paragraph>
@@ -78,9 +78,10 @@ export default function PrivacyPolicy() {
       <LegalSection title="How long we keep it">
         <Paragraph>
           We keep your data while you have an account. When you delete your account, your profile, needs, friends,
-          requests, blocks and sign-in are deleted straight away. Reports are kept for up to one year, without a
-          link to a deleted account, so we can deal with repeat abuse. Hosting backups and logs expire on our
-          provider&apos;s normal schedule.
+          requests, blocks and sign-in are deleted straight away. Reports of abuse are kept for up to one year so we
+          can deal with repeat problems; a report keeps the username and display name of the reported person as
+          they were at the time, but is no longer connected to an account once that account is deleted. Hosting
+          backups and logs expire on our provider&apos;s normal schedule.
         </Paragraph>
       </LegalSection>
 

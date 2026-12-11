@@ -13,7 +13,7 @@ import { useTheme } from '@/theme/useTheme';
 
 const DELETED = [
   'Your profile, username and avatar',
-  'Your needs and their history of changes',
+  'Your needs levels',
   'Your friendships, requests and block list',
   'Your sign-in for this app',
 ];
@@ -77,8 +77,8 @@ export default function DeleteAccountScreen() {
       </Card>
 
       <AppText variant="caption">
-        Reports you sent or that were made about you are kept without your account attached, so we can keep the
-        community safe.
+        Reports of abuse are kept for up to a year so we can deal with repeat problems. A report about you keeps the
+        username and display name you had at the time, but is no longer connected to an account.
       </AppText>
 
       {problem ? <Banner tone="danger" text={problem} /> : null}

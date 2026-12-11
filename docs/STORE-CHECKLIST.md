@@ -23,7 +23,7 @@ If you still want a different public name, change `"name"` in `app.json`; that i
 | A web page explaining account deletion (Google) | `/legal/delete-account` on your site |
 | Sign in with Apple offered alongside Google (Apple 4.8) | Sign-in screen on iPhone |
 | Apple sign-in revoked on deletion | Server function, once you add the Apple key (SETUP step 6) |
-| User-generated content rules (Apple 1.2, Google UGC policy): terms that forbid abuse, a filter, a way to report, a way to block, contact details | Onboarding checkbox and Terms; name filter in the database; Report and Block on a friend's screen; support email on the Profile tab |
+| User-generated content rules (Apple 1.2, Google UGC policy): terms that forbid abuse, a filter, a way to report, a way to block, contact details | Onboarding checkbox and Terms; name filter in the database; Report and Block wherever another person's name appears (a friend's screen, each friend request, and anyone found by username, code or invite link); a Blocked people list on the Profile tab; support email on the Profile tab |
 | Privacy policy reachable in the app and on the web | Profile tab, sign-in screen, `/legal/privacy` |
 | Age gate | Onboarding asks for a date of birth and refuses under 13; the date is not stored |
 | No tracking, no ads, no third-party analytics | Nothing to declare beyond the data below |
@@ -60,7 +60,7 @@ In App Store Connect:
 - [ ] **Privacy Policy URL:** `https://<your site>/legal/privacy`. **Support URL:** your site's home page.
 - [ ] **App Privacy** answers, from the table above: Contact Info → Email Address; Identifiers → User ID; User Content → Other User Content. For each: used for App Functionality, linked to the user, not used for tracking.
 - [ ] **Age rating** questionnaire: the app has user-generated content (names only), no chat, no web browsing, no ads, no gambling. If the form lets you set a higher rating than it calculates, choose 13+ to match the app's own age gate.
-- [ ] **Sign-in information for review:** the reviewer account's email and password (SETUP step 8), plus a note such as: "Choose 'Sign in with a tester account' on the sign-in screen. The account already has one friend. Block and Report are on the friend's screen; Delete account is on the Profile tab."
+- [ ] **Sign-in information for review:** the reviewer account's email and password (SETUP step 8), plus a note such as: "Choose 'Sign in with a tester account' on the sign-in screen. The account already has one friend. Block and Report are on a friend's screen, on each friend request, and on anyone you look up under Add friend; Delete account is on the Profile tab."
 - [ ] **Screenshots** for the 6.9-inch iPhone size (1290 × 2796 or 1320 × 2868 pixels). The app is set to iPhone only (`"supportsTablet": false` in `app.json`), so no iPad screenshots are needed.
 - [ ] **Price:** free, or a paid tier. A paid app needs the Paid Apps agreement, tax forms and bank details first. Apple keeps 30%, or 15% if you join the Small Business Program.
 - [ ] **EU trader status** (Digital Services Act): declare whether you are a trader. If you earn money from the app you probably are, and Apple then shows your address, phone number and email on the store page in the EU.

@@ -254,6 +254,76 @@ async function run(): Promise<number> {
       await waitForGone(ana.page, byTestId(`friend-card-${ben.username}`), 5000),
     );
 
+    // --- Report, block, unblock (people who are not friends) ---------------
+    await clickTestId(ana.page, 'button-add-friend');
+    await typeInto(ana.page, 'field-find-user', ben.username);
+    await clickTestId(ana.page, 'button-find-user');
+    await clickTestId(ana.page, `button-report-${ben.username}`);
+    await waitForTestId(ana.page, 'report-form');
+    await sleep(600); // the sheet slides in
+    await clickTestId(ana.page, 'report-reason-spam');
+    await typeInto(ana.page, 'field-report-details', 'automated check');
+    await clickTestId(ana.page, 'button-send-report'); // "Also block this person" is ticked by default
+    await ana.page.waitForSelector(byTestId('report-form'), { hidden: true, timeout: 8000 });
+    const reports = await adminClient()
+      .from('reports')
+      .select('reporter_id, reported_id, reported_username, reason, details')
+      .eq('reporter_id', ana.id);
+    const stored = reports.data?.[0];
+    report.check(
+      'Ana reports Ben from the search result → the report is stored for the owner to review',
+      reports.data?.length === 1 &&
+        stored?.reported_id === ben.id &&
+        stored?.reported_username === ben.username &&
+        stored?.reason === 'spam' &&
+        stored?.details === 'automated check',
+      JSON.stringify(reports.data ?? reports.error),
+    );
+    report.check('the search result now says Ben is blocked', await waitForText(ana.page, "You've blocked this person", 5000));
+
+    await clickTestId(ben.page, 'button-add-friend');
+    await typeInto(ben.page, 'field-find-user', ana.username);
+    await clickTestId(ben.page, 'button-find-user');
+    report.check('Ben can no longer find Ana at all', await waitForText(ben.page, 'Nobody found', 5000));
+
+    await ana.page.goBack();
+    await clickTab(ana.page, '/me');
+    await clickTestId(ana.page, 'button-blocked-people');
+    await waitForTestId(ana.page, 'screen-blocked');
+    await clickTestId(ana.page, `button-unblock-${ben.username}`);
+    report.check('Ana unblocks Ben from Blocked people', await waitForText(ana.page, 'Nobody blocked', 5000));
+    await ana.page.goBack();
+    await clickTab(ana.page, '/friends');
+    await waitForTestId(ana.page, 'screen-friends');
+
+    await (await waitForTestId(ben.page, 'field-find-user')).click({ count: 3 });
+    await ben.page.keyboard.press('Backspace');
+    await typeInto(ben.page, 'field-find-user', ana.username);
+    await clickTestId(ben.page, 'button-find-user');
+    await clickTestId(ben.page, 'button-send-request');
+    report.check('after the unblock Ben can find Ana and send a request', await waitForText(ben.page, 'Request sent', 8000));
+
+    report.check(
+      'the request card on Ana’s screen offers Block and Report',
+      (await exists(ana.page, byTestId(`button-block-${ben.username}`), 5000)) &&
+        (await exists(ana.page, byTestId(`button-report-${ben.username}`), 1000)),
+    );
+    await clickTestId(ana.page, `button-block-${ben.username}`);
+    report.check(
+      'Ana blocks Ben from the request card → the request disappears',
+      await waitForGone(ana.page, byTestId(`button-accept-${ben.username}`), 5000),
+    );
+    const blocks = await adminClient().from('blocks').select('blocked_id').eq('blocker_id', ana.id);
+    const pending = await adminClient()
+      .from('friend_requests')
+      .select('id', { count: 'exact', head: true })
+      .or(`from_user.eq.${ana.id},to_user.eq.${ana.id}`);
+    report.check(
+      'the block is stored and the request is gone on the server',
+      blocks.data?.length === 1 && blocks.data[0].blocked_id === ben.id && pending.count === 0,
+      `${blocks.data?.length} blocks, ${pending.count} requests`,
+    );
+
     // --- Deleting the account ---------------------------------------------
     await clickTab(ana.page, '/me');
     await clickTestId(ana.page, 'button-delete-account');

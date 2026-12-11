@@ -5,11 +5,18 @@
  * fill in for real builds (see docs/SETUP.md). An EXPO_PUBLIC_* environment
  * variable, when set, wins over app.json: handy for pointing a development
  * run at a local server without editing anything (see .env.example).
+ *
+ * app.json is imported as a file on purpose. Reading it through
+ * expo-constants looks equivalent, but on the web Expo bakes a copy of
+ * app.json into the bundle and caches that copy, so an edited setting could
+ * be silently ignored by the next web export. A direct import is always
+ * re-read when the file changes, on every platform.
  */
 
-import Constants from 'expo-constants';
+import appJson from '../../app.json';
 
-const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, unknown>;
+const expo = appJson.expo;
+const extra: Record<string, unknown> = expo.extra ?? {};
 
 function setting(fromEnvironment: string | undefined, key: string, fallback = ''): string {
   if (fromEnvironment !== undefined && fromEnvironment !== '') return fromEnvironment;
@@ -18,12 +25,12 @@ function setting(fromEnvironment: string | undefined, key: string, fallback = ''
 }
 
 /** The name people see. Change it in app.json ("name"); nothing else needs editing. */
-export const APP_NAME: string = Constants.expoConfig?.name ?? 'Vibe Check';
+export const APP_NAME: string = expo.name || 'Vibe Check';
 
-/** Must match "scheme" in app.json. Invite links use it: vibecheck://invite?code=… */
-export const APP_SCHEME = 'vibecheck';
+/** From "scheme" in app.json. Invite links use it: vibecheck://invite?code=… */
+export const APP_SCHEME: string = expo.scheme || 'vibecheck';
 
-export const APP_VERSION: string = Constants.expoConfig?.version ?? '1.0.0';
+export const APP_VERSION: string = expo.version || '1.0.0';
 
 // Each process.env.EXPO_PUBLIC_* must be written out in full: Expo replaces
 // these exact expressions when it builds the app.

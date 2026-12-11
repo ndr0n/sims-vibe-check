@@ -67,7 +67,7 @@
     "db:stop": "supabase stop",
     "deploy:db": "supabase db push --remote",
     "deploy:function": "supabase functions deploy delete-account --use-api --no-verify-jwt",
-    "deploy:web": "expo export --platform web && npx eas-cli@latest deploy --prod"
+    "deploy:web": "expo export --platform web --clear && npx eas-cli@latest deploy --prod"
   },
   "private": true
 }

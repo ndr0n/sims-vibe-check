@@ -147,6 +147,10 @@ async function run(): Promise<number> {
     );
     report.check('friends’ levels change on screen without reloading', before !== after);
 
+    report.check(
+      'the request card offers Block and Report',
+      (await page.$(byTestId('button-block-noor'))) !== null && (await page.$(byTestId('button-report-noor'))) !== null,
+    );
     await clickTestId(page, 'button-accept-noor');
     await waitForTestId(page, 'friend-card-noor');
     report.check('accepting a request adds the friend', (await cardCount()) === 7, `${await cardCount()} cards`);
@@ -187,8 +191,38 @@ async function run(): Promise<number> {
     await waitForTestId(page, 'friend-card-sam', 10_000);
     report.check('when they accept, they appear in the list without reloading', (await cardCount()) === 8);
 
-    // --- Profile --------------------------------------------------------
+    // --- Report and block ---------------------------------------------
+    await clickTestId(page, 'friend-card-leo');
+    await waitForTestId(page, 'screen-friend');
+    await clickTestId(page, 'button-report-leo');
+    await waitForTestId(page, 'report-form');
+    await sleep(600); // the sheet slides in
+    const sendDisabled = await (await waitForTestId(page, 'button-send-report')).evaluate(
+      (element) => element.getAttribute('aria-disabled') === 'true',
+    );
+    report.check('a report cannot be sent without choosing a reason', sendDisabled);
+    await clickTestId(page, 'report-reason-harassment');
+    await clickTestId(page, 'checkbox-also-block'); // report only, keep the friend for now
+    await shoot(page, '07b-report');
+    await clickTestId(page, 'button-send-report');
+    await page.waitForSelector(byTestId('report-form'), { hidden: true, timeout: 8000 });
+    report.check('sending a report closes the form and keeps the friend', (await page.$(byTestId('screen-friend'))) !== null);
+
+    await clickTestId(page, 'button-block-leo');
+    await waitForTestId(page, 'screen-friends');
+    await page.waitForFunction((selector) => document.querySelector(selector) === null, { timeout: 8000 }, byTestId('friend-card-leo'));
+    report.check('blocking a friend removes them from the list', (await cardCount()) === 7, `${await cardCount()} cards`);
+
     await clickTab(page, '/me');
+    await waitForTestId(page, 'screen-profile');
+    await clickTestId(page, 'button-blocked-people');
+    await waitForTestId(page, 'screen-blocked');
+    report.check('the blocked person is listed under Blocked people', (await page.$(byTestId('button-unblock-leo'))) !== null);
+    await clickTestId(page, 'button-unblock-leo');
+    report.check('unblocking empties the list', await waitForText(page, 'Nobody blocked', 8000));
+    await page.goBack();
+
+    // --- Profile --------------------------------------------------------
     await waitForTestId(page, 'screen-profile');
     report.check('the profile shows the friend code', (await textOf(page, 'friend-code')) === 'DEMQ-2345');
     await clickTestId(page, 'button-toggle-qr');

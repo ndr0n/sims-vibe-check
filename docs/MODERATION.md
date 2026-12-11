@@ -95,9 +95,9 @@ where id = 'PASTE-report-id-HERE';
 
 ## What users can already do for themselves
 
-- **Block** (on a friend's screen): removes the friendship both ways, hides the blocker from the blocked person's searches, and stops requests. The blocked person is not told.
+- **Block** (on a friend's screen, on a friend request, and on anyone found by username, code or invite link): removes the friendship both ways, hides the blocker from the blocked person's searches, and stops requests. The blocked person is not told.
 - **Remove friend:** stops sharing in both directions immediately.
-- **Report:** adds a row to `public.reports`; each person can send at most 20 reports a day.
+- **Report** (in the same places as Block): adds a row to `public.reports`, and by default blocks the person too (the reporter can untick that); each person can send at most 20 reports a day.
 - Nobody can be browsed or discovered. People are found only by their exact username, friend code, or invite link, and both sides must accept before any needs are shared.
 
 ## Limits already enforced by the database

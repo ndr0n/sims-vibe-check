@@ -64,7 +64,6 @@ export default function AppLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="friend" options={{ title: '' }} />
         <Stack.Screen name="add-friend" options={{ title: 'Add a friend' }} />
-        <Stack.Screen name="report" options={{ title: 'Report' }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
         <Stack.Screen name="blocked" options={{ title: 'Blocked people' }} />
         <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />

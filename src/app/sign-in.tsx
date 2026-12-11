@@ -79,7 +79,7 @@ export default function SignInScreen() {
       ) : BACKEND_MODE === 'unconfigured' ? (
         <Banner
           tone="danger"
-          text="This build isn't connected to a server. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY and rebuild."
+          text="This build isn't connected to a server yet. Fill in supabaseUrl and supabasePublishableKey in app.json (see docs/SETUP.md), then build again."
         />
       ) : IS_DEMO ? (
         <View style={styles.actions}>

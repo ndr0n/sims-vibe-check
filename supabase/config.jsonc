@@ -437,6 +437,16 @@
     }
   },
 
+  // Per-function settings, used both when serving locally and when deploying.
+  "functions": {
+    "delete-account": {
+      // The function identifies its caller itself (see its index.ts), so the
+      // platform's separate token check is switched off. Local testing then
+      // exercises exactly the check that protects the deployed function.
+      "verify_jwt": false
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

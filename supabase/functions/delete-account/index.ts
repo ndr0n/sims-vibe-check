@@ -11,9 +11,12 @@
  *
  * Deploy:  npm run deploy:function
  *   (= supabase functions deploy delete-account --use-api --no-verify-jwt)
- * --no-verify-jwt is deliberate: Supabase's built-in check only understands the
- * legacy key format. This function checks the caller itself, below, by asking
- * the auth server who the token belongs to, and refuses everything else.
+ * The platform's own token check is switched off for this function (here and
+ * in supabase/config.jsonc), on purpose. The function identifies the caller
+ * itself, below, by asking the auth server who the token belongs to, and
+ * refuses everyone else; that works with every kind of key. Supabase's guide
+ * to signing keys also warns that the platform check can break when a
+ * project's keys are rotated, so this leaves the one check that always works.
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
