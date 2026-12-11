@@ -1,16 +1,14 @@
 import 'expo-sqlite/localStorage/install';
 
-import { Platform } from 'react-native';
-
 /**
- * Small key-value storage that survives restarts: the browser's localStorage
- * on the web, and the same interface backed by a local database on phones.
+ * Small key-value storage that survives restarts.
  *
- * Undefined while web pages are being pre-rendered at build time, where there
- * is no visitor and nothing to store.
+ * This is the version for phones: the import above installs a `localStorage`
+ * backed by a local database. The web has its own version of this file,
+ * deviceStorage.web.ts, which uses the browser's localStorage and never loads
+ * the database module (the development server cannot bundle it for the web).
  */
 export function deviceStorage(): Storage | undefined {
-  if (Platform.OS === 'web' && typeof window === 'undefined') return undefined;
   try {
     return typeof localStorage !== 'undefined' ? localStorage : undefined;
   } catch {

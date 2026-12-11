@@ -40,7 +40,8 @@ npm run typecheck     # TypeScript
 npm run lint          # ESLint
 npm test              # unit tests (no server needed)
 
-npm run db:start      # local Supabase without Docker (experimental runtime)
+npm run db:start      # local Supabase without Docker (experimental runtime), with the tables applied
+npm run db:testers    # two tester accounts on it, and the command to run the app against it
 npm run test:db       # database rules: friends, blocking, limits, privacy, account deletion
 npm run smoke         # live sync between four test users
 npm run check:demo    # walks through the whole app in headless Chrome (demo data)

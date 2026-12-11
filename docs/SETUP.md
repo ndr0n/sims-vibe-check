@@ -224,6 +224,14 @@ On the App Store, uploading with `eas submit` only gets the build to TestFlight.
 
 - `npm run demo` needs nothing.
 - For a phone with live reload, make a development build once (`npx eas-cli@latest build --platform android --profile development`), install it, then run `npm start`. The Expo Go app from the stores only supports the newest Expo version and cannot do Google sign-in, so do not rely on it.
+- To try the real app (not the demo) as two people on your own computer, with no accounts anywhere:
+
+  ```bash
+  npm run db:start      # a complete Supabase on this computer
+  npm run db:testers    # makes two tester accounts and prints the next command
+  ```
+
+  Run the command it prints (it is `npm run web` with the local server's address in front), then open the app in two windows that do not share a login: one normal and one private window, or two browsers. In each, choose **Tester sign-in** at the bottom of the first page, then **Sign in with a tester account**. Create a profile in each, add each other by username, and drag a bar in one window while watching the other. `npm run db:stop` when you are done.
 - `npm run db:start` runs a complete Supabase on your computer without Docker, using the Supabase CLI's experimental "native" runtime. It downloads its parts into `~/.supabase` the first time. `npm run db:stop` stops it and keeps the data; `npx supabase stack destroy` removes the stack. Then `npm run test:db`, `npm run smoke` and the browser checks in `scripts/` run against it.
 
 ## If something does not work
