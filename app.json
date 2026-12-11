@@ -46,6 +46,15 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "Set your needs. See how your friends are really doing, live."
+    "description": "Set your needs. See how your friends are really doing, live.",
+    "extra": {
+      "supabaseUrl": "",
+      "supabasePublishableKey": "",
+      "webUrl": "",
+      "supportEmail": "",
+      "developerName": "",
+      "appStoreUrl": "",
+      "playStoreUrl": ""
+    }
   }
 }

@@ -1,10 +1,21 @@
 /**
- * Everything that differs between "my laptop", "a test build" and "the store
- * build" lives here, read from EXPO_PUBLIC_* environment variables
- * (see .env.example and docs/SETUP.md).
+ * Settings for this build.
+ *
+ * Each value comes from app.json ("expo.extra"), which is the one place to
+ * fill in for real builds (see docs/SETUP.md). An EXPO_PUBLIC_* environment
+ * variable, when set, wins over app.json: handy for pointing a development
+ * run at a local server without editing anything (see .env.example).
  */
 
 import Constants from 'expo-constants';
+
+const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, unknown>;
+
+function setting(fromEnvironment: string | undefined, key: string, fallback = ''): string {
+  if (fromEnvironment !== undefined && fromEnvironment !== '') return fromEnvironment;
+  const value = extra[key];
+  return typeof value === 'string' && value !== '' ? value : fallback;
+}
 
 /** The name people see. Change it in app.json ("name"); nothing else needs editing. */
 export const APP_NAME: string = Constants.expoConfig?.name ?? 'Vibe Check';
@@ -14,19 +25,21 @@ export const APP_SCHEME = 'vibecheck';
 
 export const APP_VERSION: string = Constants.expoConfig?.version ?? '1.0.0';
 
-export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-export const SUPABASE_PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '';
+// Each process.env.EXPO_PUBLIC_* must be written out in full: Expo replaces
+// these exact expressions when it builds the app.
+export const SUPABASE_URL = setting(process.env.EXPO_PUBLIC_SUPABASE_URL, 'supabaseUrl').replace(/\/+$/, '');
+export const SUPABASE_PUBLISHABLE_KEY = setting(process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, 'supabasePublishableKey');
 
 /** Where the web pages are hosted, e.g. https://vibe-check.expo.app (no trailing slash). */
-export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? '').replace(/\/+$/, '');
+export const WEB_URL = setting(process.env.EXPO_PUBLIC_WEB_URL, 'webUrl').replace(/\/+$/, '');
 
-export const SUPPORT_EMAIL = process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? 'support@example.com';
+export const SUPPORT_EMAIL = setting(process.env.EXPO_PUBLIC_SUPPORT_EMAIL, 'supportEmail', 'support@example.com');
 
 /** Shown in the privacy policy and terms as the party responsible for the app. */
-export const DEVELOPER_NAME = process.env.EXPO_PUBLIC_DEVELOPER_NAME ?? '[Your name or company]';
+export const DEVELOPER_NAME = setting(process.env.EXPO_PUBLIC_DEVELOPER_NAME, 'developerName', '[Your name or company]');
 
-export const APP_STORE_URL = process.env.EXPO_PUBLIC_APP_STORE_URL ?? '';
-export const PLAY_STORE_URL = process.env.EXPO_PUBLIC_PLAY_STORE_URL ?? '';
+export const APP_STORE_URL = setting(process.env.EXPO_PUBLIC_APP_STORE_URL, 'appStoreUrl');
+export const PLAY_STORE_URL = setting(process.env.EXPO_PUBLIC_PLAY_STORE_URL, 'playStoreUrl');
 
 export const IS_CONFIGURED = SUPABASE_URL !== '' && SUPABASE_PUBLISHABLE_KEY !== '';
 

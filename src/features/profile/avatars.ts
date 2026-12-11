@@ -3,7 +3,7 @@
  * uploads, so there is nothing to moderate.
  *
  * AVATAR_EMOJIS must match private.avatar_emojis() in the database migration;
- * the server rejects anything else. tests/db checks the two lists agree.
+ * the server rejects anything else. tests/unit/profile.test.ts checks the two lists agree.
  */
 
 export const AVATAR_EMOJIS = [
@@ -29,4 +29,14 @@ export function normalizeUsername(input: string): string {
 export function formatFriendCode(code: string): string {
   const clean = code.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
   return clean.length === 8 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
+}
+
+/**
+ * A friend code typed by a person or carried by a link, reduced to its
+ * 8 characters. Empty when it cannot be a code.
+ */
+export function cleanFriendCode(input: string | string[] | undefined): string {
+  const raw = Array.isArray(input) ? input[0] : input;
+  const cleaned = (raw ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  return /^[A-Z2-9]{8}$/.test(cleaned) ? cleaned : '';
 }

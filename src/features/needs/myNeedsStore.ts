@@ -9,7 +9,7 @@
  *  - Server data older than what is already shown is ignored.
  *
  * Framework-free so it can be unit tested; React reads it with
- * useSyncExternalStore (see useMyNeeds.ts).
+ * useSyncExternalStore (see state/LiveProvider.tsx).
  */
 
 import type { NeedsSnapshot } from '../../backend/types';

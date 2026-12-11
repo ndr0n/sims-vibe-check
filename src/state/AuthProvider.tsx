@@ -41,9 +41,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [errorText, setErrorText] = useState<string | null>(null);
   // Guards against a slow profile fetch for a previous user finishing late.
   const loadCounter = useRef(0);
+  // Who the current state is for (undefined: nothing loaded yet).
+  const loadedFor = useRef<string | null | undefined>(undefined);
 
   const load = useCallback(
-    async (sessionUser: SessionUser | null) => {
+    async (sessionUser: SessionUser | null, force = false) => {
+      // The same person is reported more than once (at start-up, and whenever
+      // their sign-in is refreshed). Reloading would blank the whole app.
+      const id = sessionUser?.id ?? null;
+      if (!force && loadedFor.current === id) return;
+      loadedFor.current = id;
       const ticket = ++loadCounter.current;
       setUser(sessionUser);
       setErrorText(null);
@@ -101,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       mergeProfile: (update) => {
         setProfileState((current) => (current && current.id === update.id ? { ...current, ...update } : current));
       },
-      retry: () => void load(user),
+      retry: () => void load(user, true),
       signOut: async () => {
         try {
           await backend.signOut();

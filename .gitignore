@@ -44,3 +44,7 @@ example
 
 # local settings (copy .env.example to .env)
 .env
+
+# web exports made by the check scripts
+dist-demo/
+dist-live/

@@ -40,16 +40,6 @@ export async function shareInvite(friendCode: string): Promise<boolean> {
   }
 }
 
-/**
- * A friend code typed by a person or carried by a link, reduced to its
- * 8 characters. Empty when it cannot be a code.
- */
-export function cleanFriendCode(input: string | string[] | undefined): string {
-  const raw = Array.isArray(input) ? input[0] : input;
-  const cleaned = (raw ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  return /^[A-Z2-9]{8}$/.test(cleaned) ? cleaned : '';
-}
-
 /** Remembers an invite opened before sign-in, so it can be shown afterwards. */
 let pendingInviteCode = '';
 

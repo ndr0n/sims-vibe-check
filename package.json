@@ -11,6 +11,7 @@
     "expo-apple-authentication": "~58.0.3",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.22",
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
@@ -57,11 +58,16 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/unit/*.test.ts",
-    "test:db": "tsx --test tests/db/*.test.ts",
+    "test:db": "tsx --test --test-concurrency=1 tests/db/*.test.ts",
     "smoke": "tsx scripts/smoke-realtime.ts",
+    "check:demo": "EXPO_PUBLIC_DEMO=1 expo export --platform web --output-dir dist-demo && tsx scripts/web-demo-check.mts dist-demo",
+    "check:live": "tsx scripts/web-live-check.mts dist-live",
+    "icons": "tsx scripts/make-icons.mts",
     "db:start": "supabase start --runtime native --eager --exclude studio,analytics,storage,pooler,mail",
     "db:stop": "supabase stop",
-    "export:web": "expo export --platform web"
+    "deploy:db": "supabase db push --remote",
+    "deploy:function": "supabase functions deploy delete-account --use-api --no-verify-jwt",
+    "deploy:web": "expo export --platform web && npx eas-cli@latest deploy --prod"
   },
   "private": true
 }

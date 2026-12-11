@@ -9,7 +9,11 @@
  *   APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_CLIENT_ID (the bundle ID), APPLE_PRIVATE_KEY (.p8 contents)
  * Without them the account is still deleted; revocation is skipped.
  *
- * Deploy:  npx supabase functions deploy delete-account --use-api
+ * Deploy:  npm run deploy:function
+ *   (= supabase functions deploy delete-account --use-api --no-verify-jwt)
+ * --no-verify-jwt is deliberate: Supabase's built-in check only understands the
+ * legacy key format. This function checks the caller itself, below, by asking
+ * the auth server who the token belongs to, and refuses everything else.
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -38,13 +42,32 @@ function appleCredentials(): AppleCredentials | null {
   return { teamId, keyId, clientId, privateKeyPem };
 }
 
+/**
+ * The key that lets this function delete users. Supabase provides it:
+ *   - SUPABASE_SECRET_KEYS: the new-style keys, as JSON like {"default":"sb_secret_…"}
+ *   - SUPABASE_SERVICE_ROLE_KEY: the legacy key, on projects that still have one
+ * SB_SECRET_KEY is an override you can set yourself with `supabase secrets set`
+ * (names starting with SUPABASE_ are reserved and cannot be set by hand).
+ */
+function adminKeyFromEnvironment(): string | null {
+  const override = Deno.env.get('SB_SECRET_KEY');
+  if (override) return override;
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, unknown>;
+    const chosen = keys.default ?? Object.values(keys)[0];
+    if (typeof chosen === 'string' && chosen !== '') return chosen;
+  } catch {
+    // Not JSON: fall through to the other names.
+  }
+  return Deno.env.get('SUPABASE_SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? null;
+}
+
 Deno.serve(async (request: Request): Promise<Response> => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (request.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const url = Deno.env.get('SUPABASE_URL');
-  // New-style secret key first, legacy service role key as a fallback.
-  const adminKey = Deno.env.get('SUPABASE_SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const adminKey = adminKeyFromEnvironment();
   if (!url || !adminKey) {
     console.error('delete-account: SUPABASE_URL or the admin key is missing');
     return json(500, { error: 'server_not_configured' });
