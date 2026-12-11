@@ -7,21 +7,21 @@
  */
 
 import 'react-native-url-polyfill/auto';
-import 'expo-sqlite/localStorage/install';
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config';
+import { deviceStorage } from './deviceStorage';
 
 let client: SupabaseClient | null = null;
 
 export function getSupabaseClient(): SupabaseClient {
   if (client) return client;
 
-  // During the static web export this code runs in Node, where there is no
-  // browser storage. Sessions are only kept where storage exists.
-  const storage = typeof localStorage !== 'undefined' ? localStorage : undefined;
+  // Sessions are kept wherever there is storage (not while web pages are
+  // being pre-rendered at build time).
+  const storage = deviceStorage();
 
   const created = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {

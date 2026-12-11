@@ -4,22 +4,14 @@
  * The birthday itself is never stored or sent anywhere.
  */
 
-import 'expo-sqlite/localStorage/install';
+import { deviceStorage } from './deviceStorage';
 
 const KEY = 'vibecheck.ageGate.blockedAt';
 const BLOCK_MS = 24 * 60 * 60 * 1000;
 
-function storage(): Storage | null {
-  try {
-    return typeof localStorage !== 'undefined' ? localStorage : null;
-  } catch {
-    return null;
-  }
-}
-
 export function markUnderAge(): void {
   try {
-    storage()?.setItem(KEY, String(Date.now()));
+    deviceStorage()?.setItem(KEY, String(Date.now()));
   } catch {
     // Storage unavailable: the gate still blocked this attempt.
   }
@@ -27,7 +19,7 @@ export function markUnderAge(): void {
 
 export function isAgeBlocked(): boolean {
   try {
-    const raw = storage()?.getItem(KEY);
+    const raw = deviceStorage()?.getItem(KEY);
     if (!raw) return false;
     const blockedAt = Number(raw);
     return Number.isFinite(blockedAt) && Date.now() - blockedAt < BLOCK_MS;

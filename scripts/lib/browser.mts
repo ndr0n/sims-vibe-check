@@ -87,7 +87,15 @@ export async function newPhonePage(browser: Browser): Promise<Page> {
   return page;
 }
 
-export const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } as const;
+/**
+ * The phone the checks pretend to be. SCREENSHOT_SIZE=store switches to
+ * 430 × 932 at 3×, which gives 1290 × 2796 screenshots: the size the App
+ * Store asks for (Google Play accepts it too).
+ */
+export const PHONE =
+  process.env.SCREENSHOT_SIZE === 'store'
+    ? ({ width: 430, height: 932, deviceScaleFactor: 3, isMobile: true, hasTouch: true } as const)
+    : ({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } as const);
 
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
