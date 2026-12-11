@@ -254,6 +254,33 @@ async function run(): Promise<number> {
       await waitForGone(ana.page, byTestId(`friend-card-${ben.username}`), 5000),
     );
 
+    // --- An invite link and a wrong address, opened while signed in --------
+    const benProfile = await adminClient().from('profiles').select('friend_code').eq('id', ben.id).single();
+    await ana.page.goto(`${site.url}/invite?code=${benProfile.data?.friend_code}`, { waitUntil: 'networkidle0' });
+    await waitForTestId(ana.page, 'button-invite-done');
+    report.check(
+      'an invite link opened while signed in shows Ben, with Block and Report',
+      (await exists(ana.page, byTestId(`button-block-${ben.username}`), 8000)) &&
+        (await exists(ana.page, byTestId(`button-report-${ben.username}`), 1000)) &&
+        (await exists(ana.page, byTestId('button-send-request'), 1000)),
+    );
+    await clickTestId(ana.page, 'button-invite-done');
+    await waitForTestId(ana.page, 'screen-friends');
+    await waitForGone(ana.page, byTestId('button-invite-done'), 5000);
+    const afterDone = (await ana.page.$$(byTestId('screen-friends'))).length;
+    report.check('"Done" on the invite goes to the friends tab (one copy of it)', afterDone === 1, `${afterDone} copies`);
+
+    const errorsBeforeWrongAddress = ana.errors.length;
+    await ana.page.goto(`${site.url}/no-such-page`, { waitUntil: 'networkidle0' });
+    await clickTestId(ana.page, 'button-go-home');
+    await waitForTestId(ana.page, 'screen-my-needs');
+    await waitForGone(ana.page, byTestId('button-go-home'), 5000);
+    ana.errors.length = errorsBeforeWrongAddress; // the browser logs the 404 itself
+    const afterHome = (await ana.page.$$(byTestId('screen-my-needs'))).length;
+    report.check('"Go home" on a wrong address opens My needs (one copy of it)', afterHome === 1, `${afterHome} copies`);
+    await clickTab(ana.page, '/friends');
+    await waitForTestId(ana.page, 'screen-friends');
+
     // --- Report, block, unblock (people who are not friends) ---------------
     await clickTestId(ana.page, 'button-add-friend');
     await typeInto(ana.page, 'field-find-user', ben.username);
@@ -264,7 +291,13 @@ async function run(): Promise<number> {
     await clickTestId(ana.page, 'report-reason-spam');
     await typeInto(ana.page, 'field-report-details', 'automated check');
     await clickTestId(ana.page, 'button-send-report'); // "Also block this person" is ticked by default
-    await ana.page.waitForSelector(byTestId('report-form'), { hidden: true, timeout: 8000 });
+    await waitForTestId(ana.page, 'report-sent');
+    report.check(
+      'the sheet confirms the report and says Ben is blocked',
+      (await waitForText(ana.page, 'Report sent', 3000)) && (await waitForText(ana.page, 'is now blocked', 3000)),
+    );
+    await clickTestId(ana.page, 'button-report-done');
+    await ana.page.waitForSelector(byTestId('report-sent'), { hidden: true, timeout: 8000 });
     const reports = await adminClient()
       .from('reports')
       .select('reporter_id, reported_id, reported_username, reason, details')

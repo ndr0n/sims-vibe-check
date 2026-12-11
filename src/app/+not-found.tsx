@@ -7,7 +7,7 @@ export default function NotFoundScreen() {
   return (
     <Screen edges={['left', 'right', 'bottom']}>
       <EmptyState icon="link-variant" title="Nothing here" message="That page doesn't exist.">
-        <Button title="Go home" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <Button title="Go home" testID="button-go-home" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </EmptyState>
     </Screen>
   );

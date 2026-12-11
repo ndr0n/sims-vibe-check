@@ -205,20 +205,60 @@ async function run(): Promise<number> {
     await clickTestId(page, 'checkbox-also-block'); // report only, keep the friend for now
     await shoot(page, '07b-report');
     await clickTestId(page, 'button-send-report');
-    await page.waitForSelector(byTestId('report-form'), { hidden: true, timeout: 8000 });
-    report.check('sending a report closes the form and keeps the friend', (await page.$(byTestId('screen-friend'))) !== null);
+    await waitForTestId(page, 'report-sent');
+    report.check(
+      'the sheet itself confirms that the report was sent',
+      (await pageHasText(page, 'Report sent')) && !(await pageHasText(page, 'is now blocked')),
+    );
+    await clickTestId(page, 'button-report-done');
+    await page.waitForSelector(byTestId('report-sent'), { hidden: true, timeout: 8000 });
+    report.check('closing it keeps the friend, who was not blocked', (await page.$(byTestId('screen-friend'))) !== null);
 
-    await clickTestId(page, 'button-block-leo');
-    await waitForTestId(page, 'screen-friends');
+    // Report again, this time leaving "Also block this person" ticked (the default).
+    await clickTestId(page, 'button-report-leo');
+    await waitForTestId(page, 'report-form');
+    await sleep(600);
+    await clickTestId(page, 'report-reason-spam');
+    await clickTestId(page, 'button-send-report');
+    await waitForTestId(page, 'report-sent');
+    await sleep(500); // the friend underneath has gone by now; the confirmation must stay
+    report.check(
+      'reporting with "Also block" stays open and says the person is blocked',
+      (await page.$(byTestId('report-sent'))) !== null && (await pageHasText(page, 'Leo is now blocked')),
+    );
+    await shoot(page, '07c-report-sent');
+    await clickTestId(page, 'button-report-done');
+    await page.waitForSelector(byTestId('screen-friend'), { hidden: true, timeout: 8000 });
     await page.waitForFunction((selector) => document.querySelector(selector) === null, { timeout: 8000 }, byTestId('friend-card-leo'));
-    report.check('blocking a friend removes them from the list', (await cardCount()) === 7, `${await cardCount()} cards`);
+    report.check(
+      'it then returns to the friends tab (one copy of it), without the blocked friend',
+      (await page.$$(byTestId('screen-friends'))).length === 1 && (await cardCount()) === 7,
+      `${(await page.$$(byTestId('screen-friends'))).length} copies, ${await cardCount()} cards`,
+    );
+
+    // The Block button on its own.
+    await clickTestId(page, 'friend-card-jonas_k');
+    await waitForTestId(page, 'screen-friend');
+    await clickTestId(page, 'button-block-jonas_k');
+    await page.waitForSelector(byTestId('screen-friend'), { hidden: true, timeout: 8000 });
+    await page.waitForFunction((selector) => document.querySelector(selector) === null, { timeout: 8000 }, byTestId('friend-card-jonas_k'));
+    report.check(
+      'the Block button on a friend removes them from the list',
+      (await page.$$(byTestId('screen-friends'))).length === 1 && (await cardCount()) === 6,
+      `${await cardCount()} cards`,
+    );
 
     await clickTab(page, '/me');
     await waitForTestId(page, 'screen-profile');
     await clickTestId(page, 'button-blocked-people');
     await waitForTestId(page, 'screen-blocked');
-    report.check('the blocked person is listed under Blocked people', (await page.$(byTestId('button-unblock-leo'))) !== null);
+    report.check(
+      'both are listed under Blocked people',
+      (await page.$(byTestId('button-unblock-leo'))) !== null && (await page.$(byTestId('button-unblock-jonas_k'))) !== null,
+    );
     await clickTestId(page, 'button-unblock-leo');
+    await page.waitForSelector(byTestId('button-unblock-leo'), { hidden: true, timeout: 8000 });
+    await clickTestId(page, 'button-unblock-jonas_k');
     report.check('unblocking empties the list', await waitForText(page, 'Nobody blocked', 8000));
     await page.goBack();
 

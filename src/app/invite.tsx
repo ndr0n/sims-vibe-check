@@ -65,6 +65,7 @@ export default function InviteScreen() {
         <Button
           title="Done"
           variant="secondary"
+          testID="button-invite-done"
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/friends'))}
         />
       </Screen>

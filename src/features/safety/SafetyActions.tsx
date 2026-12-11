@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { PublicProfile } from '../../backend/types';
@@ -9,7 +8,7 @@ import { useAction } from '../../lib/useAction';
 import { useAuth } from '../../state/AuthProvider';
 import { queryKeys } from '../../state/queryClient';
 import { spacing } from '../../theme/theme';
-import { ReportModal } from './ReportModal';
+import { useReport } from './ReportProvider';
 
 interface SafetyActionsProps {
   user: PublicProfile;
@@ -25,7 +24,7 @@ export function SafetyActions({ user, onBlocked }: SafetyActionsProps) {
   const { backend } = useAuth();
   const queryClient = useQueryClient();
   const { busy, run } = useAction();
-  const [reporting, setReporting] = useState(false);
+  const report = useReport();
 
   const block = async () => {
     const yes = await confirm({
@@ -60,17 +59,9 @@ export function SafetyActions({ user, onBlocked }: SafetyActionsProps) {
         icon="flag-outline"
         variant="ghost"
         small
-        onPress={() => setReporting(true)}
+        onPress={() => report({ user, onBlocked })}
         disabled={busy !== null}
         testID={`button-report-${user.username}`}
-      />
-      <ReportModal
-        user={user}
-        visible={reporting}
-        onClose={(result) => {
-          setReporting(false);
-          if (result.blocked) onBlocked?.();
-        }}
       />
     </View>
   );
