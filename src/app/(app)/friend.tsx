@@ -2,12 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Avatar } from '@/components/Avatar';
-import { NeedRow } from '@/components/NeedRow';
-import { VibeBadge } from '@/components/VibeBadge';
+import { NeedTile } from '@/components/NeedTile';
+import { PortraitPanel } from '@/components/PortraitPanel';
 import { AppText, Button, Card, EmptyState, Loading, Screen } from '@/components/ui';
 import { NEEDS } from '@/features/needs/needs';
-import { vibeOf } from '@/features/needs/vibe';
 import { SafetyActions } from '@/features/safety/SafetyActions';
 import { confirm } from '@/lib/confirm';
 import { returnToTab } from '@/lib/navigation';
@@ -17,12 +15,15 @@ import { useNow } from '@/lib/useNow';
 import { useAuth } from '@/state/AuthProvider';
 import { useFriends } from '@/state/LiveProvider';
 import { queryKeys } from '@/state/queryClient';
-import { spacing } from '@/theme/theme';
+import { alpha } from '@/theme/color';
+import { fonts, spacing } from '@/theme/theme';
+import { useTheme } from '@/theme/useTheme';
 
 /** One friend's needs, live and read-only. Opened as /friend?id=… */
 export default function FriendScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
+  const theme = useTheme();
   const { backend } = useAuth();
   const queryClient = useQueryClient();
   const friends = useFriends();
@@ -45,8 +46,6 @@ export default function FriendScreen() {
     );
   }
 
-  const vibe = vibeOf(friend.needs.levels);
-
   const leave = () => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.friends });
     returnToTab(router, '/friends');
@@ -65,26 +64,31 @@ export default function FriendScreen() {
 
   return (
     <Screen edges={['left', 'right']} testID="screen-friend">
+      <PortraitPanel
+        emoji={friend.avatarEmoji}
+        color={friend.avatarColor}
+        levels={friend.needs.levels}
+        title={friend.displayName}
+        subtitle={`@${friend.username}`}
+      />
 
-      <View style={styles.header}>
-        <Avatar emoji={friend.avatarEmoji} color={friend.avatarColor} size={84} />
-        <AppText variant="title" center numberOfLines={1}>
-          {friend.displayName}
-        </AppText>
-        <AppText muted center>
-          @{friend.username}
-        </AppText>
-        <View style={styles.badge}>
-          <VibeBadge vibe={vibe} large />
-        </View>
-        <AppText variant="caption" center testID="friend-updated">
-          Updated {timeAgo(friend.needs.updatedAt, now)}
-        </AppText>
-      </View>
-
-      <Card style={styles.needs}>
+      {/* Read-only, so the meters can be small: all eight fit on screen at once. */}
+      <Card
+        title="Needs"
+        titleIcon="heart-pulse"
+        titleAside={
+          <AppText
+            variant="caption"
+            color={alpha(theme.onChrome, 0.92)}
+            style={styles.plateNote}
+            numberOfLines={1}
+            testID="friend-updated">
+            Updated {timeAgo(friend.needs.updatedAt, now)}
+          </AppText>
+        }
+        style={styles.needs}>
         {NEEDS.map((need) => (
-          <NeedRow key={need.key} need={need} level={friend.needs.levels[need.key]} />
+          <NeedTile key={need.key} need={need} level={friend.needs.levels[need.key]} />
         ))}
       </Card>
 
@@ -105,8 +109,7 @@ export default function FriendScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { alignItems: 'center', gap: spacing.xs },
-  badge: { marginTop: spacing.sm, alignItems: 'center' },
-  needs: { gap: spacing.lg },
+  plateNote: { fontFamily: fonts.bold },
+  needs: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.lg },
   actions: { gap: spacing.sm },
 });

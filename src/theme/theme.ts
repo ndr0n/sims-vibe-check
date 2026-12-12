@@ -2,10 +2,14 @@
  * The look of the app in one place: colours for day and night, lettering,
  * shapes, shadows and gloss.
  *
- * The style is bright and clean: a soft sky behind white rounded panels, a
- * clear blue for controls, fresh green meters that slide to yellow and red,
- * round icon badges and friendly rounded lettering. It is this app's own
- * design; it does not reuse another product's artwork, icons or typeface.
+ * The style is a life-simulation game's control panel, drawn for this app: a
+ * soft sky behind chunky white panels that sit on a darker lower edge, deep
+ * blue title plates and a matching bar of tabs, fresh green meters that slide
+ * to yellow and red, round icon badges and friendly rounded lettering.
+ *
+ * It is this app's own design. It borrows only what many games of the kind
+ * share (meters, status notes, thought bubbles, portraits) and does not reuse
+ * any product's artwork, icons, typeface, wording or mood marker.
  */
 
 export interface Palette {
@@ -19,6 +23,20 @@ export interface Palette {
   surface: string;
   /** The thin outline of a panel (invisible by day, where the shadow is enough). */
   panelBorder: string;
+  /** The darker lower edge a panel sits on, which makes it a chunky tile. */
+  panelEdge: string;
+  /** Title plates and the bar of tabs run from this deeper blue… */
+  chromeTop: string;
+  /** …to this. */
+  chromeBottom: string;
+  /** The darker edge under them. */
+  chromeEdge: string;
+  /** Lettering and icons on them. */
+  onChrome: string;
+  /** The raised button of the tab you are on… */
+  chromeActive: string;
+  /** …and its icon and label. */
+  onChromeActive: string;
   /** The coloured panel at the top of the main screen runs from this… */
   heroTop: string;
   /** …to this. */
@@ -49,10 +67,17 @@ export interface Palette {
 
 export const lightPalette: Palette = {
   background: '#E2F2FC',
-  backgroundTop: '#CDE9FF',
-  backgroundBottom: '#EEF9F0',
+  backgroundTop: '#C3E5FF',
+  backgroundBottom: '#EAF8EE',
   surface: '#FFFFFF',
   panelBorder: '#FFFFFF',
+  panelEdge: '#B3D4EC',
+  chromeTop: '#2493EC',
+  chromeBottom: '#1273CC',
+  chromeEdge: '#0C5AA6',
+  onChrome: '#FFFFFF',
+  chromeActive: '#FFFFFF',
+  onChromeActive: '#0B6DBB',
   heroTop: '#45B4FF',
   heroBottom: '#1583DC',
   onHero: '#FFFFFF',
@@ -81,6 +106,13 @@ export const darkPalette: Palette = {
   backgroundBottom: '#0E2C36',
   surface: '#15324C',
   panelBorder: '#24486A',
+  panelEdge: '#071827',
+  chromeTop: '#1D5A93',
+  chromeBottom: '#144372',
+  chromeEdge: '#0B2C4E',
+  onChrome: '#FFFFFF',
+  chromeActive: '#4DB5FB',
+  onChromeActive: '#04213A',
   heroTop: '#1F76BC',
   heroBottom: '#16528C',
   onHero: '#FFFFFF',
@@ -142,9 +174,15 @@ export function verticalGradient(top: string, bottom: string): string {
   return `linear-gradient(180deg, ${top} 0%, ${bottom} 100%)`;
 }
 
-/** The soft shadow under panels. */
-export function panelShadow(palette: Palette): string {
-  return `0px 6px 18px ${palette.shadow}`;
+/** How far a panel stands above its lower edge. */
+export const PANEL_DEPTH = 4;
+
+/**
+ * What sits under a panel: a solid lower edge, then a soft shadow. Pass
+ * `edge` for panels that are not white (the blue portrait panel).
+ */
+export function panelShadow(palette: Palette, edge: string = palette.panelEdge): string {
+  return `0px ${PANEL_DEPTH}px 0px ${edge}, 0px ${PANEL_DEPTH + 6}px 20px ${palette.shadow}`;
 }
 
 /** A smaller shadow for buttons, badges and other raised pieces. */

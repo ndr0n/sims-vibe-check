@@ -3,7 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { useFriendRequests } from '@/state/LiveProvider';
-import { fonts } from '@/theme/theme';
+import { alpha } from '@/theme/color';
+import { fonts, verticalGradient } from '@/theme/theme';
 import { useTheme } from '@/theme/useTheme';
 
 /** The tab bar hands icons a colour that may be a platform colour object; ours are always plain strings. */
@@ -28,15 +29,19 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.primary,
-        tabBarInactiveTintColor: theme.textMuted,
+        // A deep blue dock, with the tab you are on as a raised white button.
+        tabBarActiveTintColor: theme.onChromeActive,
+        tabBarInactiveTintColor: alpha(theme.onChrome, 0.86),
+        tabBarActiveBackgroundColor: theme.chromeActive,
+        tabBarItemStyle: { marginHorizontal: 10, marginVertical: 5, borderRadius: 18, overflow: 'hidden' },
         // Room for an icon with its label underneath, above the home indicator.
         tabBarStyle: {
-          backgroundColor: theme.surface,
+          backgroundColor: theme.chromeBottom,
+          backgroundImage: verticalGradient(theme.chromeTop, theme.chromeBottom),
           borderTopWidth: 0,
-          height: 62 + insets.bottom,
-          paddingTop: 6,
-          boxShadow: `0px -4px 16px ${theme.shadow}`,
+          height: 68 + insets.bottom,
+          paddingTop: 0,
+          boxShadow: `inset 0px 2px 0px rgba(255, 255, 255, 0.28), 0px -4px 16px ${theme.shadow}`,
         },
         tabBarLabelStyle: { fontSize: 12, fontFamily: fonts.heavy },
         tabBarBadgeStyle: { fontSize: 11, fontFamily: fonts.black, backgroundColor: theme.danger, color: '#FFFFFF' },

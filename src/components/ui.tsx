@@ -214,16 +214,45 @@ export function IconBadge({ icon, color, size = 40, soft = false }: IconBadgePro
 
 // --- Containers ------------------------------------------------------------
 
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+interface CardProps {
+  children: ReactNode;
+  /** Applies to the panel, or to its body when the panel has a title plate. */
+  style?: StyleProp<ViewStyle>;
+  /** Gives the panel a title plate along its top edge, like a window in a game. */
+  title?: string;
+  titleIcon?: IconName;
+  /** Sits at the right-hand end of the title plate. */
+  titleAside?: ReactNode;
+  /** A strip along the bottom of a titled panel, for a status line. */
+  footer?: ReactNode;
+}
+
+/** A chunky white panel that sits on a darker lower edge. */
+export function Card({ children, style, title, titleIcon, titleAside, footer }: CardProps) {
   const theme = useTheme();
+  const frame = { backgroundColor: theme.surface, borderColor: theme.panelBorder, boxShadow: panelShadow(theme) };
+  if (title === undefined) return <View style={[styles.card, frame, style]}>{children}</View>;
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: theme.surface, borderColor: theme.panelBorder, boxShadow: panelShadow(theme) },
-        style,
-      ]}>
-      {children}
+    <View style={[styles.cardFrame, frame]}>
+      <View
+        style={[
+          styles.plate,
+          {
+            backgroundColor: theme.chromeBottom,
+            backgroundImage: verticalGradient(theme.chromeTop, theme.chromeBottom),
+            boxShadow: `inset 0px 2px 0px rgba(255, 255, 255, 0.28), inset 0px -2px 0px ${theme.chromeEdge}`,
+          },
+        ]}>
+        {titleIcon ? <Icon name={titleIcon} size={18} color={theme.onChrome} /> : null}
+        <Text style={[styles.plateText, { color: theme.onChrome }]} numberOfLines={1} accessibilityRole="header">
+          {title.toUpperCase()}
+        </Text>
+        {titleAside}
+      </View>
+      <View style={[styles.cardBody, style]}>{children}</View>
+      {footer ? (
+        <View style={[styles.cardFooter, { backgroundColor: theme.surfaceAlt, borderTopColor: theme.border }]}>{footer}</View>
+      ) : null}
     </View>
   );
 }
@@ -485,6 +514,35 @@ const styles = StyleSheet.create({
   },
   badgeText: { color: '#FFFFFF', fontSize: 11, lineHeight: 14, fontFamily: fonts.black },
   card: { borderRadius: radius.lg, borderWidth: 1, padding: spacing.lg, gap: spacing.md },
+  cardFrame: { borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
+  cardBody: { padding: spacing.lg, gap: spacing.md },
+  cardFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderTopWidth: 1,
+  },
+  plate: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 40,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  plateText: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
+    letterSpacing: 1.2,
+    fontFamily: fonts.black,
+    textShadowColor: 'rgba(0, 30, 70, 0.35)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 0,
+  },
   field: { gap: spacing.xs },
   inputWrap: {
     minHeight: 52,

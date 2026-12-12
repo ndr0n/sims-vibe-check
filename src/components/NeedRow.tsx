@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { hintFor } from '../features/needs/feelings';
 import { levelShades } from '../features/needs/levelColor';
 import type { NeedDefinition } from '../features/needs/needs';
 import { alpha } from '../theme/color';
@@ -16,12 +17,6 @@ interface NeedRowProps {
   onCommit?: (level: number) => void;
 }
 
-function hintFor(need: NeedDefinition, level: number): string | null {
-  if (level <= 25) return need.lowHint;
-  if (level >= 80) return need.highHint;
-  return null;
-}
-
 /** One need: its round badge, then its name, a short mood hint and the number above the meter. */
 export function NeedRow({ need, level, onPreview, onCommit }: NeedRowProps) {
   const dark = useIsDark();
@@ -29,7 +24,7 @@ export function NeedRow({ need, level, onPreview, onCommit }: NeedRowProps) {
   const hint = hintFor(need, level);
   return (
     <View style={styles.row}>
-      <IconBadge icon={NEED_ICONS[need.key]} color={NEED_COLORS[need.key]} size={46} />
+      <IconBadge icon={NEED_ICONS[need.key]} color={NEED_COLORS[need.key]} size={44} />
       <View style={styles.main}>
         <View style={styles.header}>
           <AppText variant="label" style={styles.name}>
@@ -66,7 +61,7 @@ export function NeedRow({ need, level, onPreview, onCommit }: NeedRowProps) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  main: { flex: 1, minWidth: 0, gap: 6 },
+  main: { flex: 1, minWidth: 0, gap: 4 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   name: { fontSize: 16, lineHeight: 22 },
   hint: { flex: 1 },

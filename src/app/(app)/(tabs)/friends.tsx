@@ -29,7 +29,7 @@ function FriendCard({ friend, now, onOpen }: { friend: Friend; now: number; onOp
       testID={`friend-card-${friend.username}`}
       style={({ pressed }) => pressed && styles.pressed}>
       <Card>
-        <UserRow user={friend}>
+        <UserRow user={friend} levels={friend.needs.levels}>
           <View style={styles.vibe}>
             <VibeBadge vibe={vibe} />
             <AppText variant="caption" numberOfLines={1}>
@@ -180,5 +180,6 @@ const styles = StyleSheet.create({
   requestActions: { flexDirection: 'row', gap: spacing.sm },
   grow: { flex: 1 },
   vibe: { alignItems: 'flex-end', gap: 2 },
-  pressed: { opacity: 0.75 },
+  // A pressed card sinks towards its lower edge, like the buttons do.
+  pressed: { opacity: 0.85, transform: [{ translateY: 2 }] },
 });

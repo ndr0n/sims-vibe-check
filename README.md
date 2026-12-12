@@ -58,10 +58,19 @@ npm run deploy:web    # publish the privacy policy, terms and invite pages
 
 ## The look
 
-Bright sky-blue pages, white rounded panels, glossy green-to-red meters, round colourful badges and rounded lettering. It is this app's own artwork: no logo, icon, typeface or screen from any game is used.
+A life-simulation game's control panel, drawn for this app: a sky-blue page, chunky white panels that sit on a darker lower edge, deep blue title plates and a matching bar of tabs, glossy green-to-red meters with a notch at each quarter, round colourful badges and rounded lettering.
+
+- **Portraits carry the mood.** A ring in the colour of the person's overall vibe goes round their picture, and when one need is running low a thought bubble shows which one is on their mind.
+- **Feelings.** Under the portrait is a row of short notes, one for each need that is very low or very high ("Exhausted", "Well fed").
+- **Your own needs** are large bars to drag. **A friend's needs** are a compact two-column panel with all eight on screen at once, and a small arrow appears for a few seconds when a level has just moved.
+
+It borrows only what many games of this kind share (meters, status notes, thought bubbles, portraits). No logo, icon, typeface, wording, screen or mood marker from any game is used, and there is deliberately no floating diamond or gem over anyone's head: see [the note on the name](docs/STORE-CHECKLIST.md#the-name). Keep it that way if you change the look.
 
 - Colours for day and night, shapes, shadows and the amount of gloss: `src/theme/theme.ts`.
 - The meter colours (green when full, through lime, yellow and orange to red): `src/features/needs/levelColor.ts`.
+- When a need gets a note, and when it becomes a thought: `src/features/needs/feelings.ts`. The wording of the notes: `src/features/needs/needs.ts`.
+- The portrait, its mood ring and thought bubble: `src/components/Portrait.tsx`. The blue panel around it: `src/components/PortraitPanel.tsx`.
+- The compact meter in a friend's panel: `src/components/NeedTile.tsx`. Panels and their title plates: `Card` in `src/components/ui.tsx`.
 - Each need's badge colour and icon: `src/components/needIcons.ts`.
 - Lettering: [Nunito](https://fonts.google.com/specimen/Nunito) (SIL Open Font License, free for commercial use), loaded in `src/app/_layout.tsx`.
 - App icon, splash image and Google Play graphics: edit `scripts/make-icons.mts`, then `npm run icons`. The splash and Android icon background colour are in `app.json`.
@@ -71,7 +80,7 @@ Bright sky-blue pages, white rounded panels, glossy green-to-red meters, round c
 Verified on the development machine (Linux, no phone, no Mac):
 
 - TypeScript, lint and `expo-doctor` pass; the iOS, Android and web JavaScript bundles compile.
-- Unit tests for the scoring, save queue, live-update merging, age check and demo backend.
+- Unit tests for the scoring, feelings and thoughts, save queue, live-update merging, age check and demo backend.
 - Database rules against a real local Supabase: friend requests, the 100-friend limit, blocking, name filter, who can read what, account deletion.
 - Live sync against the same local Supabase, through the app's own code: friends receive an update, strangers and blocked people do not, an unfriended person's open connection stops receiving.
 - The real web build with two signed-in users in two browsers: one drags a bar, the other's screen follows.

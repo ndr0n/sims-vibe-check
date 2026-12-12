@@ -1,6 +1,7 @@
 /**
  * The meter itself: a thick glossy pill that fills from the left, green when
- * full, yellow in the middle, red when nearly empty.
+ * full, yellow in the middle, red when nearly empty, with a notch at each
+ * quarter like a gauge.
  *
  * Read-only by default. Pass `onCommit` to make it adjustable:
  *   - drag sideways to change it (vertical drags still scroll the page)
@@ -24,7 +25,7 @@ import { levelShades } from '../features/needs/levelColor';
 import { clampLevel } from '../features/needs/needs';
 import { tick } from '../lib/haptics';
 import { GLOSS } from '../theme/theme';
-import { useTheme } from '../theme/useTheme';
+import { useIsDark, useTheme } from '../theme/useTheme';
 
 interface NeedBarProps {
   level: number;
@@ -38,6 +39,9 @@ interface NeedBarProps {
 }
 
 const ACCESSIBILITY_STEP = 10;
+
+/** Where the gauge notches sit, as a share of the bar's width. */
+const NOTCHES = ['25%', '50%', '75%'] as const;
 
 /**
  * Where on the bar a tap landed, in pixels from its left edge.
@@ -56,6 +60,7 @@ function tapPosition(event: GestureResponderEvent): number | undefined {
 
 export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID }: NeedBarProps) {
   const theme = useTheme();
+  const dark = useIsDark();
   const adjustable = onCommit !== undefined;
   const widthRef = useRef(0);
   // The level under the finger during the current drag (null: no drag, or nothing usable yet).
@@ -192,7 +197,21 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
             },
           ]}
         />
-        {adjustable ? (
+      </Animated.View>
+      {/* A notch at each quarter, over the fill and the empty part alike. */}
+      {NOTCHES.map((left) => (
+        <View
+          key={left}
+          pointerEvents="none"
+          style={[
+            styles.notch,
+            { left, backgroundColor: dark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(10, 50, 80, 0.1)' },
+          ]}
+        />
+      ))}
+      {/* The knob rides the end of the fill, in a layer of its own above the notches. */}
+      {adjustable ? (
+        <Animated.View pointerEvents="none" style={[styles.knobLayer, { width, minWidth: height }]}>
           <View
             style={[
               styles.knob,
@@ -207,8 +226,8 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
               }}
             />
           </View>
-        ) : null}
-      </Animated.View>
+        </Animated.View>
+      ) : null}
     </Pressable>
   );
 
@@ -224,8 +243,10 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
 
 const styles = StyleSheet.create({
   track: { width: '100%', overflow: 'hidden', justifyContent: 'center' },
-  fill: { alignItems: 'flex-end', justifyContent: 'center' },
+  fill: { justifyContent: 'center' },
   gloss: { position: 'absolute', top: 3 },
+  notch: { position: 'absolute', top: 0, bottom: 0, width: 2, marginLeft: -1 },
+  knobLayer: { position: 'absolute', left: 0, top: 0, bottom: 0, alignItems: 'flex-end', justifyContent: 'center' },
   knob: {
     marginRight: 4,
     alignItems: 'center',

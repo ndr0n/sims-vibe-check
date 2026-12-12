@@ -69,8 +69,7 @@ export default function ProfileScreen() {
         </View>
       </Card>
 
-      <Card>
-        <AppText variant="label">Your friend code</AppText>
+      <Card title="Your friend code" titleIcon="account-plus">
         <AppText variant="title" style={styles.code} selectable testID="friend-code">
           {formatFriendCode(profile.friendCode)}
         </AppText>

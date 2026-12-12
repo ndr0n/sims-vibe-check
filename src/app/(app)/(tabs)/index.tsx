@@ -1,21 +1,20 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Avatar } from '@/components/Avatar';
 import { Icon, type IconName } from '@/components/Icon';
 import { NeedRow } from '@/components/NeedRow';
-import { VibeBadge } from '@/components/VibeBadge';
+import { PortraitPanel } from '@/components/PortraitPanel';
 import { AppText, Banner, Card, Loading, Screen } from '@/components/ui';
 import type { InboxStatus } from '@/backend/types';
-import { NEEDS, needDefinition } from '@/features/needs/needs';
+import { NEEDS } from '@/features/needs/needs';
 import type { SaveStatus } from '@/features/needs/saveQueue';
-import { vibeOf } from '@/features/needs/vibe';
 import { IS_DEMO } from '@/lib/config';
 import { useMyProfile } from '@/state/AuthProvider';
 import { useInboxStatus, useMyNeeds } from '@/state/LiveProvider';
 import { alpha } from '@/theme/color';
-import { panelShadow, radius, raisedShadow, spacing, verticalGradient } from '@/theme/theme';
+import { fonts, spacing } from '@/theme/theme';
 import { useTheme } from '@/theme/useTheme';
 
+/** The line along the bottom of the needs panel: whether friends are seeing the latest. */
 function SyncStatus({ saveStatus, inboxStatus }: { saveStatus: SaveStatus; inboxStatus: InboxStatus }) {
   const theme = useTheme();
   let icon: IconName = 'cloud-check-outline';
@@ -35,12 +34,9 @@ function SyncStatus({ saveStatus, inboxStatus }: { saveStatus: SaveStatus; inbox
     color = theme.warning;
   }
   return (
-    <View
-      style={[styles.status, { backgroundColor: theme.surface, boxShadow: raisedShadow(theme) }]}
-      testID="sync-status"
-      accessibilityLiveRegion="polite">
+    <View style={styles.status} testID="sync-status" accessibilityLiveRegion="polite">
       <Icon name={icon} size={16} color={color} />
-      <AppText variant="caption" color={color}>
+      <AppText variant="caption" color={color} style={styles.statusText}>
         {text}
       </AppText>
     </View>
@@ -55,44 +51,28 @@ export default function MyNeedsScreen() {
 
   if (!loaded) return <Loading />;
 
-  const vibe = vibeOf(levels);
-  const lowest = needDefinition(vibe.lowest);
-
   return (
     <Screen testID="screen-my-needs">
       {IS_DEMO ? <Banner text="Demo mode: sample friends, nothing is saved or shared." /> : null}
 
-      <View
-        style={[
-          styles.hero,
-          {
-            backgroundColor: theme.heroBottom,
-            backgroundImage: verticalGradient(theme.heroTop, theme.heroBottom),
-            boxShadow: `${panelShadow(theme)}, inset 0px 2px 0px rgba(255, 255, 255, 0.35)`,
-          },
-        ]}>
-        <View style={styles.header}>
-          <Avatar emoji={profile.avatarEmoji} color={profile.avatarColor} size={64} />
-          <View style={styles.headerText}>
-            <AppText variant="title" color={theme.onHero} numberOfLines={1}>
-              My needs
-            </AppText>
-            <AppText color={alpha(theme.onHero, 0.88)} numberOfLines={1}>
-              {profile.displayName} · @{profile.username}
-            </AppText>
-          </View>
-        </View>
-        <View style={styles.vibeRow}>
-          <VibeBadge vibe={vibe} large />
-          <AppText variant="caption" color={alpha(theme.onHero, 0.92)} style={styles.lowest} numberOfLines={1}>
-            Lowest: {lowest.label} ({levels[vibe.lowest]})
+      <PortraitPanel
+        emoji={profile.avatarEmoji}
+        color={profile.avatarColor}
+        levels={levels}
+        title="My needs"
+        subtitle={`${profile.displayName} · @${profile.username}`}
+      />
+
+      <Card
+        title="Needs"
+        titleIcon="heart-pulse"
+        titleAside={
+          <AppText variant="caption" color={alpha(theme.onChrome, 0.92)} style={styles.plateNote}>
+            Drag or tap a bar
           </AppText>
-        </View>
-      </View>
-
-      <SyncStatus saveStatus={saveStatus} inboxStatus={inboxStatus} />
-
-      <Card style={styles.needs}>
+        }
+        footer={<SyncStatus saveStatus={saveStatus} inboxStatus={inboxStatus} />}
+        style={styles.needs}>
         {NEEDS.map((need) => (
           <NeedRow
             key={need.key}
@@ -103,28 +83,13 @@ export default function MyNeedsScreen() {
           />
         ))}
       </Card>
-
-      <AppText variant="caption" center>
-        Drag a bar, or tap where you want it.
-      </AppText>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.lg, padding: spacing.lg, gap: spacing.lg },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  headerText: { flex: 1, minWidth: 0 },
-  vibeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  lowest: { flex: 1, textAlign: 'right' },
-  status: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-  },
-  needs: { gap: spacing.lg + 2 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  statusText: { fontFamily: fonts.bold },
+  plateNote: { fontFamily: fonts.bold },
+  needs: { gap: spacing.md + 2 },
 });
