@@ -18,9 +18,10 @@ const HEIGHT = 30;
  *
  * Made to sit on the blue portrait panel. The row keeps one fixed height and
  * scrolls sideways instead of wrapping, so the meters below never move while
- * a bar is being dragged.
+ * a bar is being dragged. Pass the panel's padding as `bleed` and the row
+ * runs to the panel's edges, so a note cut off there reads as "more this way".
  */
-export function FeelingChips({ levels }: { levels: NeedLevels }) {
+export function FeelingChips({ levels, bleed = 0 }: { levels: NeedLevels; bleed?: number }) {
   const theme = useTheme();
   const dark = useIsDark();
   const feelings = feelingsOf(levels);
@@ -29,8 +30,8 @@ export function FeelingChips({ levels }: { levels: NeedLevels }) {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={styles.scroller}
-      contentContainerStyle={styles.row}
+      style={[styles.scroller, { marginHorizontal: -bleed }]}
+      contentContainerStyle={[styles.row, { paddingHorizontal: bleed }]}
       accessibilityLabel={
         feelings.length > 0 ? `Feeling: ${feelings.map((feeling) => feeling.text).join(', ')}` : 'Nothing much to report'
       }

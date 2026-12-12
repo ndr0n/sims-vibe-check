@@ -55,7 +55,7 @@ export function PortraitPanel({ emoji, color, levels, title, subtitle }: Portrai
           Lowest: {lowest.label} ({levels[vibe.lowest]})
         </AppText>
       </View>
-      <FeelingChips levels={levels} />
+      <FeelingChips levels={levels} bleed={spacing.lg} />
     </View>
   );
 }

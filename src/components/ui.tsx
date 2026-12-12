@@ -223,12 +223,10 @@ interface CardProps {
   titleIcon?: IconName;
   /** Sits at the right-hand end of the title plate. */
   titleAside?: ReactNode;
-  /** A strip along the bottom of a titled panel, for a status line. */
-  footer?: ReactNode;
 }
 
 /** A chunky white panel that sits on a darker lower edge. */
-export function Card({ children, style, title, titleIcon, titleAside, footer }: CardProps) {
+export function Card({ children, style, title, titleIcon, titleAside }: CardProps) {
   const theme = useTheme();
   const frame = { backgroundColor: theme.surface, borderColor: theme.panelBorder, boxShadow: panelShadow(theme) };
   if (title === undefined) return <View style={[styles.card, frame, style]}>{children}</View>;
@@ -250,9 +248,6 @@ export function Card({ children, style, title, titleIcon, titleAside, footer }: 
         {titleAside}
       </View>
       <View style={[styles.cardBody, style]}>{children}</View>
-      {footer ? (
-        <View style={[styles.cardFooter, { backgroundColor: theme.surfaceAlt, borderTopColor: theme.border }]}>{footer}</View>
-      ) : null}
     </View>
   );
 }
@@ -516,15 +511,6 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, borderWidth: 1, padding: spacing.lg, gap: spacing.md },
   cardFrame: { borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
   cardBody: { padding: spacing.lg, gap: spacing.md },
-  cardFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderTopWidth: 1,
-  },
   plate: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -11,10 +11,13 @@ import { IS_DEMO } from '@/lib/config';
 import { useMyProfile } from '@/state/AuthProvider';
 import { useInboxStatus, useMyNeeds } from '@/state/LiveProvider';
 import { alpha } from '@/theme/color';
-import { fonts, spacing } from '@/theme/theme';
+import { fonts, radius, raisedShadow, spacing } from '@/theme/theme';
 import { useTheme } from '@/theme/useTheme';
 
-/** The line along the bottom of the needs panel: whether friends are seeing the latest. */
+/**
+ * Whether friends are seeing the latest. It sits above the bars, so a failed
+ * save or a lost connection is in view while a bar is being dragged.
+ */
 function SyncStatus({ saveStatus, inboxStatus }: { saveStatus: SaveStatus; inboxStatus: InboxStatus }) {
   const theme = useTheme();
   let icon: IconName = 'cloud-check-outline';
@@ -34,7 +37,10 @@ function SyncStatus({ saveStatus, inboxStatus }: { saveStatus: SaveStatus; inbox
     color = theme.warning;
   }
   return (
-    <View style={styles.status} testID="sync-status" accessibilityLiveRegion="polite">
+    <View
+      style={[styles.status, { backgroundColor: theme.surface, boxShadow: raisedShadow(theme) }]}
+      testID="sync-status"
+      accessibilityLiveRegion="polite">
       <Icon name={icon} size={16} color={color} />
       <AppText variant="caption" color={color} style={styles.statusText}>
         {text}
@@ -63,6 +69,8 @@ export default function MyNeedsScreen() {
         subtitle={`${profile.displayName} · @${profile.username}`}
       />
 
+      <SyncStatus saveStatus={saveStatus} inboxStatus={inboxStatus} />
+
       <Card
         title="Needs"
         titleIcon="heart-pulse"
@@ -71,7 +79,6 @@ export default function MyNeedsScreen() {
             Drag or tap a bar
           </AppText>
         }
-        footer={<SyncStatus saveStatus={saveStatus} inboxStatus={inboxStatus} />}
         style={styles.needs}>
         {NEEDS.map((need) => (
           <NeedRow
@@ -88,7 +95,15 @@ export default function MyNeedsScreen() {
 }
 
 const styles = StyleSheet.create({
-  status: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  status: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+  },
   statusText: { fontFamily: fonts.bold },
   plateNote: { fontFamily: fonts.bold },
   needs: { gap: spacing.md + 2 },
