@@ -18,7 +18,7 @@ On your computer: Node.js 20 or newer and git. No Mac, Xcode or Android Studio i
 
 Three things are permanent once chosen, so decide them before you build:
 
-- **The Android application ID and iOS bundle identifier**, for example `com.yourname.vibecheck`. They can never be changed after the first store upload. Use a name you own; do not put "sims" in it.
+- **The Android application ID and iOS bundle identifier**, for example `com.yourname.vibecheck`. They can never be changed after the first store upload. Use a name you own; do not put another company's brand in it.
 - **Free or paid on Google Play.** An app published as free there can never become paid.
 - **The public name.** See [the note on the name](STORE-CHECKLIST.md#the-name).
 

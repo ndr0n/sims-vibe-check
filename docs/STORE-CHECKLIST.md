@@ -6,12 +6,12 @@ This reflects the store rules as researched in December 2026. Both stores change
 
 ## The name
 
-The project is called "Sims-Vibe-Check", but the app's public name is set to **Vibe Check** and its IDs to `vibecheck`.
+The app's public name is **Vibe Check** and its IDs use `vibecheck`.
 
 - Apple's guideline 4.1(c) says you cannot use another developer's brand or product name in your app's name or icon without approval, and guideline 5.2.1 covers trademarks in general.
 - Google Play removes apps whose use of a trademark is likely to confuse people about who made them.
 
-"The Sims" is a trademark of Electronic Arts. An app named "Sims-Vibe-Check" risks rejection or later removal, so the same care applies to the description, keywords and screenshots: describe the app in your own words ("needs meters", "how you're doing") and do not mention the game, its characters, or its green diamond.
+Keep other companies' games and brands out of the name, icon, description, keywords and screenshots: describe the app in your own words ("needs meters", "how you're doing") and do not mention any game, its characters or its symbols. A name or listing that suggests a link to someone else's product risks rejection or later removal.
 
 If you still want a different public name, change `"name"` in `app.json`; that is the only place. Store names must also be unused by other apps, so check that your choice is free in both stores before you build. "Vibe Check" is a common phrase and may be taken; think of a fallback such as "Vibe Check: Needs" or a name of your own.
 

@@ -1,8 +1,8 @@
-# Sims-Vibe-Check
+# Vibe Check
 
 A phone app for iPhone and Android where you set your own "needs" meters by hand (hunger, energy, fun, social, hygiene, bladder, comfort, environment) and the friends you have accepted see them change live.
 
-"Sims-Vibe-Check" is the project's working title. The name shown on phones and in the stores is **Vibe Check**, and the permanent IDs use `vibecheck`, because both stores reject apps that use someone else's brand in their name. See [the note on the name](docs/STORE-CHECKLIST.md#the-name) if you want to change it.
+The name shown on phones and in the stores is **Vibe Check**, and the permanent IDs use `vibecheck`. Both stores reject apps that use someone else's brand in their name; see [the note on the name](docs/STORE-CHECKLIST.md#the-name) before changing it.
 
 ## Try it now (no accounts needed)
 
