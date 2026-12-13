@@ -1,54 +1,81 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+# What git should leave out of this project.
+# Supabase keeps its own list in supabase/.gitignore.
 
-# dependencies
+# --- Dependencies ------------------------------------------------------------
 node_modules/
 
-# Expo
+# --- Expo and Metro ----------------------------------------------------------
 .expo/
-dist/
-web-build/
+.expo-shared/
 expo-env.d.ts
+.metro-health-check*
+web-build/
 
-# Native
+# --- Build output --------------------------------------------------------------
+dist/
+# Web exports made by the check scripts
+dist-demo/
+dist-live/
+# App files downloaded from EAS or built locally
+*.apk
+*.aab
+*.ipa
+*.app
+*.tar.gz
+
+# --- Generated native folders (Continuous Native Generation) -------------------
+/ios
+/android
 .kotlin/
-*.orig.*
+
+# --- Secrets and signing keys: never commit these ------------------------------
+.env
+.env.*
+!.env.example
+# EAS local credentials and signing files
+credentials.json
+credentials/
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
+*.pem
 *.mobileprovision
+# Google service account key for `eas submit`
+google-service-account*.json
+*service-account*.json
 
-# Metro
-.metro-health-check*
+# --- Screenshots and previews (not part of the app) ----------------------------
+preview/
+store-screenshots/
 
-# debug
+# --- Tests ----------------------------------------------------------------------
+coverage/
+*.tsbuildinfo
+
+# --- Logs ------------------------------------------------------------------------
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+*.log
 
-# macOS
+# --- Claude Code -----------------------------------------------------------------
+# Personal settings and temporary working copies; shared settings stay tracked.
+.claude/settings.local.json
+.claude/worktrees/
+
+# --- Editors and operating systems --------------------------------------------
+.idea/
+*.swp
+*~
 .DS_Store
-*.pem
+Thumbs.db
+# Keep the shared VS Code recommendations and settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
 
-# local env files
-.env*.local
-
-# typescript
-*.tsbuildinfo
-
-example
-
-# generated native folders
-/ios
-/android
-
-# local settings (copy .env.example to .env)
-.env
-
-# web exports made by the check scripts
-dist-demo/
-dist-live/
-store-screenshots/
-
-# Screenshots of the current look, for a quick view (not part of the app)
-preview/
+# --- Merge leftovers ---------------------------------------------------------------
+*.orig.*
+*.orig
