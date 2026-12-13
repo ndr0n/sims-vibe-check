@@ -1,9 +1,17 @@
 {
   "$schema": "https://supabase.com/schemas/supabase-lock/v1.json",
+  "linked": {
+    "branch": {
+      "isDefault": true,
+      "ref": "entntxpoodlybolzuddf"
+    },
+    "observedAt": "2026-12-13T10:19:57.121Z",
+    "project": "entntxpoodlybolzuddf"
+  },
   "lockfileVersion": 1,
   "services": {
     "analytics": {
-      "resolution": "unlinked",
+      "resolution": "unobserved",
       "resolved": {
         "image": "ghcr.io/supabase/cli/analytics:v1.50.15-r1@sha256:2b03ec3120effe5d33c1e2ec4570a932fb60ce6a6851b4920a22388b4e8356c1",
         "natives": {
@@ -27,7 +35,11 @@
       "specifier": "linked"
     },
     "auth": {
-      "resolution": "unlinked",
+      "linked": {
+        "raw": "v2.199.0",
+        "version": "v2.199.0"
+      },
+      "resolution": "resolved",
       "resolved": {
         "image": "ghcr.io/supabase/cli/auth:v2.199.0-r0@sha256:ccfe7e1eba5458d32f54d8bd919588e09e47da73b5dfea969461f2de09afdea3",
         "natives": {
@@ -52,32 +64,36 @@
     },
     "database": {
       "line": "stock",
+      "linked": {
+        "raw": "17.12.0.002",
+        "version": "17.12.0.002"
+      },
       "majorVersion": 17,
-      "resolution": "unlinked",
+      "resolution": "resolved",
       "resolved": {
-        "image": "ghcr.io/supabase/cli/postgres:17.12.0.006-r0@sha256:91a2ea93b6b5788a7b98877f991b5d144eb562d2c45229b8a58bf0c8220d5eb9",
+        "image": "ghcr.io/supabase/cli/postgres:17.12.0.002-r0@sha256:2cbe358583611eee87c6531e9918676558c3e8b468a5aa7e59c0ee8844f84cfd",
         "natives": {
           "darwin-arm64": {
-            "archive": "a09777c27e1f13bc77334e782fd9065c334ebda286ab5bc9c7c18e1ba9b4c50e",
-            "manifest": "547ae9ba2ea483223db0d6f18c023449cf895eb5f2329934d31cd2dc0285603e"
+            "archive": "7c2597666022bf30be0317704b128fac6b5abb4fff2c017cd718a689b13513b2",
+            "manifest": "3ec8eb4b814e4b8ccf9c74ba03610cb7978352d9e4120f666bd509b5662ba0a1"
           },
           "linux-amd64": {
-            "archive": "1ecf4bff9f15927617af18ef27d7e407c3200efa5d1686614961b29d7babfd8c",
-            "manifest": "cd4445ed410f0659212d061642c5a8399eb8e0bbf134e4f91ff3290d0178cd37"
+            "archive": "0525ff6c60502d1bf07111ce095713c8b47f719e9cb2f9939dd3382fa7cca920",
+            "manifest": "ec94a2f3531eb56c623cbbdbe357672541622952169b514a55db976bbe652156"
           },
           "linux-arm64": {
-            "archive": "892c3ca9e631d001b44d07bc61caf19f77da3863336e144ebdad4d393255c7d4",
-            "manifest": "08a50e6c8bd5d0492e7e15f3f77bb9ddf3e255d61125d7cfb556630af2aff783"
+            "archive": "b90dd1e3b75cc7c8296ff1ebbeda1adabf4561eb684526b1b5ba8f0259cfa963",
+            "manifest": "7a58de5e5abe0c91801fda49d95b5000b32902c3d0f94554addf10af296a4a91"
           }
         },
         "revision": 0,
-        "upstreamImage": "supabase/postgres:17.12.0.006",
-        "upstreamVersion": "17.12.0.006"
+        "upstreamImage": "supabase/postgres:17.12.0.002",
+        "upstreamVersion": "17.12.0.002"
       },
       "specifier": "linked"
     },
     "functions": {
-      "resolution": "unlinked",
+      "resolution": "unobserved",
       "resolved": {
         "image": "ghcr.io/supabase/cli/edge-runtime:v1.81.0-r0@sha256:e038172644badaa76e1b55538a98e377d329311a8b88103f646b0b4fe728c6e6",
         "natives": {
@@ -101,7 +117,7 @@
       "specifier": "linked"
     },
     "imgproxy": {
-      "resolution": "unlinked",
+      "resolution": "unobserved",
       "resolved": {
         "image": "ghcr.io/supabase/cli/imgproxy:v4.0.26-r0@sha256:f7011ddaba504ef0db94c6c7259568c8b58ae1031405397838afd6be7f079164",
         "natives": {
@@ -125,7 +141,7 @@
       "specifier": "linked"
     },
     "mail": {
-      "resolution": "unlinked",
+      "resolution": "unobserved",
       "resolved": {
         "image": "ghcr.io/supabase/cli/mailpit:v1.31.3-r0@sha256:ed9b00c609e77e99c79b93f1178255ebc271868920f2c69a8d166bd5634ed10d",
         "natives": {
@@ -149,7 +165,7 @@
       "specifier": "linked"
     },
     "pgmeta": {
-      "resolution": "unlinked",
+      "resolution": "unobserved",
       "resolved": {
         "image": "ghcr.io/supabase/cli/pgmeta:v1.1.1-r0@sha256:e295d29c5e8ae7b4737d85c381919d5c087eaebc50a9db655e3f8bf3c1108944",
         "natives": {
@@ -173,7 +189,7 @@
       "specifier": "linked"
     },
     "pooler": {
-      "resolution": "unlinked",
+      "resolution": "unobserved",
       "resolved": {
         "image": "ghcr.io/supabase/cli/pooler:v2.10.4-r0@sha256:0bd1a88d0afaca80c5e61b93cba6432f89f258524f0f146a8d3b857c6babe3fd",
         "natives": {
@@ -197,7 +213,7 @@
       "specifier": "linked"
     },
     "realtime": {
-      "resolution": "unlinked",
+      "resolution": "unobserved",
       "resolved": {
         "image": "ghcr.io/supabase/cli/realtime:v2.190.3-r0@sha256:d5f458e795aee896cc09d39265ead35364f7b1ef73896dc1d9ec994aa155d101",
         "natives": {
@@ -221,7 +237,11 @@
       "specifier": "linked"
     },
     "rest": {
-      "resolution": "unlinked",
+      "linked": {
+        "raw": "17.1",
+        "version": "v17.1"
+      },
+      "resolution": "unpublished",
       "resolved": {
         "image": "ghcr.io/supabase/cli/postgrest:v16.7-r0@sha256:743ae98d835ee6c40dc65a61d42a6beec929378f46a4c0842a5339c026cfd205",
         "natives": {
@@ -245,7 +265,11 @@
       "specifier": "linked"
     },
     "storage": {
-      "resolution": "unlinked",
+      "linked": {
+        "raw": "1.100.1-version.1",
+        "version": "v1.100.1-version.1"
+      },
+      "resolution": "unpublished",
       "resolved": {
         "image": "ghcr.io/supabase/cli/storage:v1.106.5-r0@sha256:a501f731ea05813c56ee60d3d65a9c0dc3f3e05ca7e151f1d9e9ebb6fd39ee1e",
         "natives": {
@@ -269,7 +293,7 @@
       "specifier": "linked"
     },
     "studio": {
-      "resolution": "unlinked",
+      "resolution": "unobserved",
       "resolved": {
         "image": "ghcr.io/supabase/cli/studio:2026.12.07-sha-9140cc7-r0@sha256:ab482bb7014f4afc985b4ff865e2e474b13156397cb08c5bf4c2d16e83237a24",
         "natives": {
