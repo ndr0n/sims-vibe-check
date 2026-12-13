@@ -21,7 +21,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.ndr0n.vibecheck"
     },
     "web": {
       "output": "static",
@@ -50,11 +51,15 @@
     "extra": {
       "supabaseUrl": "https://entntxpoodlybolzuddf.supabase.co",
       "supabasePublishableKey": "sb_publishable_ciplac0Kn8Paior8CSV3gg_aKmpAKdD",
-      "webUrl": "",
-      "supportEmail": "",
-      "developerName": "",
+      "webUrl": "https://ndr0n-vibe-check.expo.app",
+      "supportEmail": "esquilofreniko@gmail.com",
+      "developerName": "ndr0n",
       "appStoreUrl": "",
-      "playStoreUrl": ""
-    }
+      "playStoreUrl": "",
+      "eas": {
+        "projectId": "04603519-a117-47c6-b903-237cebb0bfa3"
+      }
+    },
+    "owner": "ndr0n"
   }
 }
