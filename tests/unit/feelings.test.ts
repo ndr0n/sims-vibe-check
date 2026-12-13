@@ -54,3 +54,10 @@ test('the thought is the lowest need, once it is low enough to matter', () => {
   // A tie goes to the need that comes first in the list.
   assert.equal(thoughtOf(all(0)), NEED_KEYS[0]);
 });
+
+test('every mood tier has its own caption', async () => {
+  const { vibeOf } = await import('../../src/features/needs/vibe');
+  const captions = [100, 70, 50, 30, 0].map((level) => vibeOf(all(level)).caption);
+  assert.equal(new Set(captions).size, 5);
+  for (const caption of captions) assert.ok(caption.length > 0);
+});

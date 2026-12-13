@@ -40,6 +40,9 @@ interface NeedBarProps {
 
 const ACCESSIBILITY_STEP = 10;
 
+/** At or below this the meter pulses. */
+const URGENT_LEVEL = 20;
+
 /** Where the gauge notches sit, as a share of the bar's width. */
 const NOTCHES = ['25%', '50%', '75%'] as const;
 
@@ -144,6 +147,24 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
     if (event.nativeEvent.actionName === 'decrement') onCommit?.(clampLevel(level - ACCESSIBILITY_STEP));
   };
 
+  // A meter in the red zone pulses gently, so it catches the eye.
+  const urgent = shown <= URGENT_LEVEL;
+  const [pulse] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!urgent) {
+      pulse.setValue(1);
+      return undefined;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 0.55, duration: 650, useNativeDriver: false }),
+        Animated.timing(pulse, { toValue: 1, duration: 650, useNativeDriver: false }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse, urgent]);
+
   const shades = levelShades(shown);
   const knobSize = height - 8;
   const width = fill.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
@@ -176,6 +197,7 @@ export function NeedBar({ level, label, height = 30, onPreview, onCommit, testID
           styles.fill,
           {
             width,
+            opacity: pulse,
             // Keep the rounded end (and the knob) whole at very low levels.
             minWidth: adjustable ? height : shown > 0 ? height / 2 : 0,
             height,

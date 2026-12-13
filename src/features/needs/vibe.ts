@@ -7,16 +7,18 @@ export interface Vibe {
   score: number;
   tier: VibeTier;
   label: string;
+  /** A one-line caption in the app's own words, e.g. "Running on fumes". */
+  caption: string;
   /** The need that most needs attention. */
   lowest: NeedKey;
 }
 
-const TIERS: readonly { tier: VibeTier; min: number; label: string }[] = [
-  { tier: 'thriving', min: 85, label: 'Thriving' },
-  { tier: 'good', min: 68, label: 'Good vibes' },
-  { tier: 'okay', min: 48, label: 'Doing okay' },
-  { tier: 'low', min: 28, label: 'Running low' },
-  { tier: 'critical', min: 0, label: 'Send help' },
+const TIERS: readonly { tier: VibeTier; min: number; label: string; caption: string }[] = [
+  { tier: 'thriving', min: 85, label: 'Thriving', caption: 'Living the dream' },
+  { tier: 'good', min: 68, label: 'Good vibes', caption: 'All is well at home' },
+  { tier: 'okay', min: 48, label: 'Doing okay', caption: 'Getting by, one thing at a time' },
+  { tier: 'low', min: 28, label: 'Running low', caption: 'Running on fumes' },
+  { tier: 'critical', min: 0, label: 'Send help', caption: 'Everything needs attention' },
 ];
 
 /**
@@ -35,5 +37,5 @@ export function vibeOf(levels: NeedLevels): Vibe {
   const mean = sum / NEED_KEYS.length;
   const score = Math.round(0.6 * mean + 0.4 * levels[lowest]);
   const tier = TIERS.find((candidate) => score >= candidate.min) ?? TIERS[TIERS.length - 1];
-  return { score, tier: tier.tier, label: tier.label, lowest };
+  return { score, tier: tier.tier, label: tier.label, caption: tier.caption, lowest };
 }

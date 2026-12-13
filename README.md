@@ -61,6 +61,7 @@ npm run deploy:web    # publish the privacy policy, terms and invite pages
 A life-simulation game's control panel, drawn for this app: a sky-blue page, chunky white panels that sit on a darker lower edge, deep blue title plates and a matching bar of tabs, glossy green-to-red meters with a notch at each quarter, round colourful badges and rounded lettering.
 
 - **Portraits carry the mood.** A ring in the colour of the person's overall vibe goes round their picture, and when one need is running low a thought bubble shows which one is on their mind.
+- **Mood caption and clock.** Under the name is a one-line caption for the overall mood ("Running on fumes"), and a pill shows the part of the day from the phone's clock. Meters in the red zone pulse gently.
 - **Feelings.** Under the portrait is a row of short notes, one for each need that is very low or very high ("Exhausted", "Well fed").
 - **Your own needs** are large bars to drag. **A friend's needs** are a compact two-column panel with all eight on screen at once, and a small arrow appears for a few seconds when a level has just moved.
 
