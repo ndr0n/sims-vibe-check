@@ -56,7 +56,19 @@ npm run deploy:web    # publish the privacy policy, terms and invite pages
 
 `test:db`, `smoke` and `check:live` create and delete test accounts. Run them against the local stack, or against your hosted project only before it has real users.
 
-## The look
+## Ads
+
+The phone apps show a Google AdMob banner just above the tab bar (`src/components/AdBanner.tsx`); the website shows none. Before showing ads the app asks for consent where the law requires it, and people who need one get "Privacy choices for ads" on the Profile tab (`src/features/ads/ads.ts`).
+
+Until you add your own IDs the app shows Google's **test ads, which earn nothing**:
+
+1. Create an AdMob account and add the app (Android, and iOS later). AdMob gives you an **app ID** (with a `~`) and, when you create a banner ad unit, an **ad unit ID** (with a `/`).
+2. In `app.json`, put the app IDs in the `react-native-google-mobile-ads` plugin entry (`androidAppId`, `iosAppId`) and the banner unit IDs in `extra` → `admobBannerAndroid` / `admobBannerIos`.
+3. In AdMob → Privacy & messaging, publish a GDPR message (and on iPhone an IDFA message).
+4. Make a new build. Ads only change with a new build, not with an over-the-air update.
+
+Ads do not work in Expo Go or on the web; use a development or store build.
+
 
 A life-simulation game's control panel, drawn for this app: a sky-blue page, chunky white panels that sit on a darker lower edge, deep blue title plates and a matching bar of tabs, glossy green-to-red meters with a notch at each quarter, round colourful badges and rounded lettering.
 

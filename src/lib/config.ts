@@ -48,6 +48,15 @@ export const DEVELOPER_NAME = setting(process.env.EXPO_PUBLIC_DEVELOPER_NAME, 'd
 export const APP_STORE_URL = setting(process.env.EXPO_PUBLIC_APP_STORE_URL, 'appStoreUrl');
 export const PLAY_STORE_URL = setting(process.env.EXPO_PUBLIC_PLAY_STORE_URL, 'playStoreUrl');
 
+/**
+ * AdMob banner ad unit IDs (the ones with a slash, from AdMob → Apps → Ad units).
+ * Left empty, the banner shows Google's test ads, which earn nothing. The AdMob
+ * app IDs (the ones with a tilde) go in the react-native-google-mobile-ads
+ * plugin entry in app.json, and a new build is needed after changing either.
+ */
+export const ADMOB_BANNER_ANDROID = setting(process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID, 'admobBannerAndroid');
+export const ADMOB_BANNER_IOS = setting(process.env.EXPO_PUBLIC_ADMOB_BANNER_IOS, 'admobBannerIos');
+
 export const IS_CONFIGURED = SUPABASE_URL !== '' && SUPABASE_PUBLISHABLE_KEY !== '';
 
 export type BackendMode = 'supabase' | 'demo' | 'unconfigured';

@@ -1,6 +1,8 @@
-import { Tabs } from 'expo-router/js-tabs';
+import { BottomTabBar, Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AdBanner } from '@/components/AdBanner';
 import { Icon, type IconName } from '@/components/Icon';
 import { useFriendRequests } from '@/state/LiveProvider';
 import { alpha } from '@/theme/color';
@@ -19,6 +21,16 @@ const NeedsTabIcon = tabIcon('heart-pulse');
 const FriendsTabIcon = tabIcon('account-multiple');
 const ProfileTabIcon = tabIcon('account-circle');
 
+/** The banner ad sits directly above the bar of tabs. */
+function TabBarWithAd(props: BottomTabBarProps) {
+  return (
+    <View>
+      <AdBanner />
+      <BottomTabBar {...props} />
+    </View>
+  );
+}
+
 export default function TabsLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -27,6 +39,8 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      // Rendered as a component (not called as a function), so its hooks belong to it.
+      tabBar={(props) => <TabBarWithAd {...props} />}
       screenOptions={{
         headerShown: false,
         // A deep blue dock, with the tab you are on as a raised white button.

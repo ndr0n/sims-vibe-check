@@ -26,7 +26,7 @@ If you still want a different public name, change `"name"` in `app.json`; that i
 | User-generated content rules (Apple 1.2, Google UGC policy): terms that forbid abuse, a filter, a way to report, a way to block, contact details | Onboarding checkbox and Terms; name filter in the database; Report and Block wherever another person's name appears (a friend's screen, each friend request, and anyone found by username, code or invite link); a Blocked people list on the Profile tab; support email on the Profile tab |
 | Privacy policy reachable in the app and on the web | Profile tab, sign-in screen, `/legal/privacy` |
 | Age gate | Onboarding asks for a date of birth and refuses under 13; the date is not stored |
-| No tracking, no ads, no third-party analytics | Nothing to declare beyond the data below |
+| Ads: a Google AdMob banner above the tab bar, Google's consent form where required, "Privacy choices for ads" on the Profile tab | Declare ads and the data AdMob collects (see below) |
 | Export compliance | `ITSAppUsesNonExemptEncryption` is set to `false` in `app.json` (the app only uses standard HTTPS), so Apple does not ask on every upload |
 
 The only content users can write is a username and a display name (no chat, no status text, no photos). That keeps moderation small, but the stores still count it as user-generated content.
@@ -41,7 +41,9 @@ The only content users can write is a username and a display name (no chat, no s
 | Needs levels and when they last changed | The app's purpose; shown to accepted friends | Yes | No |
 | Friend list, requests, blocks, reports | Friend features and safety | Yes | No |
 
-Not collected: location, contacts, photos, advertising ID, purchases, health data, diagnostics. The date of birth is checked on the device and never sent.
+Collected by Google AdMob, the ad provider, in the phone apps (not on the website): the device's advertising ID, IP address (approximate location), device and app information, and ad interactions. It is shared with Google for advertising and fraud prevention, and on iPhone used for tracking only if the person allows it.
+
+Not collected: precise location, contacts, photos, purchases, health data. The date of birth is checked on the device and never sent.
 
 Data is encrypted in transit. It is stored by Supabase, your hosting provider, which acts on your behalf; the stores do not count that as "sharing" or "selling".
 
@@ -58,8 +60,9 @@ In App Store Connect:
 - [ ] **Name** (30 characters at most) and **Subtitle** (30 at most). See the draft text below.
 - [ ] **Category:** Social Networking.
 - [ ] **Privacy Policy URL:** `https://<your site>/legal/privacy`. **Support URL:** your site's home page.
-- [ ] **App Privacy** answers, from the table above: Contact Info → Email Address; Identifiers → User ID; User Content → Other User Content. For each: used for App Functionality, linked to the user, not used for tracking.
-- [ ] **Age rating** questionnaire: the app has user-generated content (names only), no chat, no web browsing, no ads, no gambling. If the form lets you set a higher rating than it calculates, choose 13+ to match the app's own age gate.
+- [ ] **App Privacy** answers, from the table above: Contact Info → Email Address; Identifiers → User ID; User Content → Other User Content. For each: used for App Functionality, linked to the user, not used for tracking. For the ads: Identifiers → Device ID, Usage Data → Advertising Data, Location → Coarse Location, Diagnostics → Other diagnostic data, used for Third-Party Advertising; Device ID and Advertising Data used for tracking.
+- [ ] **App Tracking Transparency:** set up an IDFA message in AdMob → Privacy & messaging, so iPhone users are asked before ads use their advertising identifier.
+- [ ] **Age rating** questionnaire: the app has user-generated content (names only), no chat, no web browsing, contains ads, no gambling. If the form lets you set a higher rating than it calculates, choose 13+ to match the app's own age gate.
 - [ ] **Sign-in information for review:** the reviewer account's email and password (SETUP step 8), plus a note such as: "Choose 'Sign in with a tester account' on the sign-in screen. The account already has one friend. Block and Report are on a friend's screen, on each friend request, and on anyone you look up under Add friend; Delete account is on the Profile tab."
 - [ ] **Screenshots** for the 6.9-inch iPhone size (1290 × 2796 or 1320 × 2868 pixels). The app is set to iPhone only (`"supportsTablet": false` in `app.json`), so no iPad screenshots are needed.
 - [ ] **Price:** free, or a paid tier. A paid app needs the Paid Apps agreement, tax forms and bank details first. Apple keeps 30%, or 15% if you join the Small Business Program.
@@ -70,6 +73,9 @@ In App Store Connect:
 
 Before submitting:
 
+- [ ] AdMob account set up, with your own app IDs in the `react-native-google-mobile-ads` entry of `app.json` and your banner ad unit IDs in `admobBannerAndroid` / `admobBannerIos`, then a new build. Until then the app shows Google's test ads, which earn nothing.
+- [ ] A GDPR message published in AdMob → Privacy & messaging, so people in Europe and the UK are asked for consent.
+
 - [ ] Play Console account verified (identity, and an Android device for personal accounts).
 - [ ] A closed test with at least 12 testers has run for 14 days (new personal accounts only).
 
@@ -79,10 +85,11 @@ In Play Console:
 - [ ] **Category:** Social.
 - [ ] **Privacy policy:** `https://<your site>/legal/privacy`.
 - [ ] **App access:** "All or some functionality is restricted", with the reviewer account's email and password and the same note as for Apple.
-- [ ] **Data safety:** from the table above: Personal info → Email address, User IDs, Name; App activity → Other user-generated content. Collected, not shared, encrypted in transit, required for the app to work. Account deletion: yes, with the URL `https://<your site>/legal/delete-account`.
+- [ ] **Data safety:** from the table above: Personal info → Email address, User IDs, Name; App activity → Other user-generated content. Collected, not shared, encrypted in transit, required for the app to work. For the ads, add: Device or other IDs (advertising ID), Location → Approximate location, App activity → App interactions, App info and performance → Diagnostics; collected and shared with Google for Advertising or marketing and Fraud prevention. Account deletion: yes, with the URL `https://<your site>/legal/delete-account`.
 - [ ] **Content rating** questionnaire: users can interact (they see each other's names and needs), there is no chat, and there are block and report tools.
 - [ ] **Target audience:** choose only the age groups from 13 up. Including younger groups brings in Google's Families rules, which this app is not built for.
-- [ ] **Ads:** the app contains no ads.
+- [ ] **Ads:** Yes, the app contains ads.
+- [ ] **Advertising ID** declaration (Policy → App content): yes, the app uses it, for Advertising or marketing.
 - [ ] **Graphics:** app icon 512 × 512, feature graphic 1024 × 500 (both are in `assets/store/`), and at least two phone screenshots.
 - [ ] **Price:** free or paid. This choice is permanent in one direction: a free app can never be made paid. A paid app needs a payments profile, and your address becomes public.
 - [ ] Apply for production access once the closed test is complete.
@@ -119,7 +126,6 @@ Edit freely. Keep the game's name out of all of it.
 > • Only friends you accept can see your needs
 > • Add friends by username, friend code, QR code or invite link
 > • Block and report tools, and no public profiles to browse
-> • No ads, no tracking
 >
 > Vibe Check is for fun and for staying close to your friends. It is not a medical or emergency service.
 

@@ -41,7 +41,16 @@
       ],
       "expo-sqlite",
       "expo-apple-authentication",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true,
+          "userTrackingUsageDescription": "This lets ads be more relevant to you. You can say no and still use the app."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -56,6 +65,8 @@
       "developerName": "ndr0n",
       "appStoreUrl": "",
       "playStoreUrl": "",
+      "admobBannerAndroid": "",
+      "admobBannerIos": "",
       "eas": {
         "projectId": "04603519-a117-47c6-b903-237cebb0bfa3"
       }

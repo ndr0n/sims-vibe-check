@@ -13,7 +13,7 @@ import { useTheme } from '@/theme/useTheme';
 export default function PrivacyPolicy() {
   const theme = useTheme();
   return (
-    <LegalPage title="Privacy policy" updated="11 December 2026">
+    <LegalPage title="Privacy policy" updated="13 December 2026">
       <Paragraph>
         {APP_NAME} is run by {DEVELOPER_NAME} (&quot;we&quot;). This page explains what the app collects, why, and
         what you can do about it. Questions: {SUPPORT_EMAIL}.
@@ -35,9 +35,28 @@ export default function PrivacyPolicy() {
           saved or sent to us. We keep only the date you confirmed you meet the age requirement.
         </Paragraph>
         <Paragraph>
-          We do not collect your contacts, location, photos, or advertising identifiers. The app has no ads and no
-          third-party analytics or tracking.
+          We do not collect your contacts, location or photos. The app has no third-party analytics.
         </Paragraph>
+      </LegalSection>
+
+      <LegalSection title="Ads">
+        <Paragraph>
+          The phone apps show a banner ad from Google AdMob. To show it, Google receives your device&apos;s
+          advertising identifier, your IP address and basic information about your device and the app. Google may
+          use this to show you ads that match your interests, and to measure and prevent fraud. We never share your
+          needs, friends, profile or email address with Google or any advertiser.
+        </Paragraph>
+        <Paragraph>
+          Where the law requires it (for example in the European Economic Area and the United Kingdom), the app asks
+          for your consent before showing ads, and you can change your choice at any time in Profile → Privacy
+          choices for ads. On iPhone, the app asks before it lets ads use your advertising identifier. You can also
+          reset or limit your advertising identifier in your phone&apos;s settings. See{' '}
+          <Link href="https://policies.google.com/technologies/ads" style={{ color: theme.primary }}>
+            how Google uses data for ads
+          </Link>
+          .
+        </Paragraph>
+        <Paragraph>This website shows no ads.</Paragraph>
       </LegalSection>
 
       <LegalSection title="Who can see what">
@@ -58,7 +77,10 @@ export default function PrivacyPolicy() {
             'To meet legal obligations where they apply.',
           ]}
         />
-        <Paragraph>We do not sell your data or use it for advertising.</Paragraph>
+        <Paragraph>
+          We do not sell your data. The only data used for advertising is what Google collects to show the banner
+          ad, described under &quot;Ads&quot; above.
+        </Paragraph>
       </LegalSection>
 
       <LegalSection title="Who processes it for us">
@@ -66,6 +88,7 @@ export default function PrivacyPolicy() {
           items={[
             'Supabase (database, sign-in and live updates) stores the data listed above on our behalf.',
             'Apple and Google handle sign-in when you choose them. They learn that you signed in to this app.',
+            'Google AdMob shows the banner ad in the phone apps and receives the data described under "Ads".',
             'Expo hosts this website.',
           ]}
         />

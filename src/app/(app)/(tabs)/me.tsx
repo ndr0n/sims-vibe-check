@@ -1,12 +1,13 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { QrCode } from '@/components/QrCode';
 import { AppText, Banner, Button, Card, Divider, ListRow, Screen } from '@/components/ui';
+import { privacyChoicesRequired, showPrivacyChoices } from '@/features/ads/ads';
 import { formatFriendCode } from '@/features/profile/avatars';
 import { APP_NAME, APP_VERSION, IS_DEMO, SUPPORT_EMAIL } from '@/lib/config';
 import { confirm, notify } from '@/lib/confirm';
@@ -20,6 +21,17 @@ export default function ProfileScreen() {
   const profile = useMyProfile();
   const [showQr, setShowQr] = useState(false);
   const [copied, setCopied] = useState(false);
+  // People in Europe, the UK and similar places get a way to change their ad choices.
+  const [adChoices, setAdChoices] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void privacyChoicesRequired().then((required) => {
+      if (active) setAdChoices(required);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const copyCode = async () => {
     await Clipboard.setStringAsync(formatFriendCode(profile.friendCode));
@@ -122,6 +134,12 @@ export default function ProfileScreen() {
         <Divider />
         <ListRow icon="lock-outline" title="Privacy policy" onPress={() => router.push('/legal/privacy')} />
         <Divider />
+        {adChoices ? (
+          <>
+            <ListRow icon="tune-variant" title="Privacy choices for ads" onPress={() => void showPrivacyChoices()} />
+            <Divider />
+          </>
+        ) : null}
         <ListRow icon="file-document-outline" title="Terms of use" onPress={() => router.push('/legal/terms')} />
         <Divider />
         <ListRow
